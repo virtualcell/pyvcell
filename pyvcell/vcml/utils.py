@@ -323,12 +323,17 @@ def list_biomodels(api_client: ApiClient | None = None) -> list[dict[str, str | 
     from pyvcell._internal.api.vcell_client.configuration import Configuration
 
     if api_client is None:
+        from pyvcell._internal.client_identification import identify
         from pyvcell.vcml.vcml_remote import _cached_api_client
 
-        api_client = _cached_api_client if _cached_api_client is not None else ApiClient(configuration=Configuration())
+        api_client = (
+            _cached_api_client if _cached_api_client is not None else identify(ApiClient(configuration=Configuration()))
+        )
 
     host = api_client.configuration.host
-    headers: dict[str, str] = {"Accept": "application/json"}
+    from pyvcell._internal.client_identification import identification_headers
+
+    headers: dict[str, str] = {"Accept": "application/json", **identification_headers()}
     token = api_client.configuration.access_token
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -396,9 +401,12 @@ def load_biomodel(
         raise ValueError("Provide either biomodel_id or name, not both")
 
     if api_client is None:
+        from pyvcell._internal.client_identification import identify
         from pyvcell.vcml.vcml_remote import _cached_api_client
 
-        api_client = _cached_api_client if _cached_api_client is not None else ApiClient(configuration=Configuration())
+        api_client = (
+            _cached_api_client if _cached_api_client is not None else identify(ApiClient(configuration=Configuration()))
+        )
 
     bm_api = BioModelResourceApi(api_client)
 
