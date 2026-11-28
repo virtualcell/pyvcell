@@ -22,6 +22,7 @@ from pyvcell._internal.api.vcell_client.models.time_mode import TimeMode
 from pyvcell._internal.api.vcell_client.models.time_specs import TimeSpecs
 from pyvcell._internal.api.vcell_client.models.variable_mode import VariableMode
 from pyvcell._internal.api.vcell_client.models.variable_specs import VariableSpecs
+from pyvcell._internal.client_identification import identify
 from pyvcell._internal.simdata.n5_data import vcell_n5_datastore
 from pyvcell.vcml.models import Application, Biomodel, Simulation
 from pyvcell.vcml.utils import load_vcml_str, to_vcml_str
@@ -70,11 +71,13 @@ def connect(
         global _cached_api_client
         from pyvcell._internal.api.vcell_client.auth.auth_utils import login_interactive
 
-        client = login_interactive(
-            api_base_url=api_base_url,
-            client_id=client_id,
-            issuer_url=issuer_url,
-            insecure=insecure,
+        client = identify(
+            login_interactive(
+                api_base_url=api_base_url,
+                client_id=client_id,
+                issuer_url=issuer_url,
+                insecure=insecure,
+            )
         )
         _cached_api_client = client
         ApiClient.set_default(client)  # type: ignore[no-untyped-call]
@@ -82,7 +85,7 @@ def connect(
     else:
         from pyvcell._internal.api.vcell_client.configuration import Configuration
 
-        client = ApiClient(configuration=Configuration(host=api_base_url))
+        client = identify(ApiClient(configuration=Configuration(host=api_base_url)))
         return _VCellSession(api_client=client, authenticated=False)
 
 
