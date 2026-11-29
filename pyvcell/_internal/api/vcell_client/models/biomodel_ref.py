@@ -33,7 +33,7 @@ class BiomodelRef(BaseModel):
     owner_name: Optional[StrictStr] = Field(default=None, alias="ownerName")
     owner_key: Optional[StrictInt] = Field(default=None, alias="ownerKey")
     version_flag: Optional[StrictInt] = Field(default=None, alias="versionFlag")
-    privacy: Optional[StrictInt] = Field(default=None, alias="privacy")
+    privacy: Optional[StrictInt] = None
     __properties: ClassVar[List[str]] = ["bmKey", "name", "ownerName", "ownerKey", "versionFlag", "privacy"]
 
     model_config = ConfigDict(

@@ -2,13 +2,14 @@
 
 All URIs are relative to *https://vcell.cam.uchc.edu*
 
-| Method                                                                       | HTTP request                         | Description           |
-| ---------------------------------------------------------------------------- | ------------------------------------ | --------------------- |
-| [**create_publication**](PublicationResourceApi.md#create_publication)       | **POST** /api/v1/publications        | Create publication    |
-| [**delete_publication**](PublicationResourceApi.md#delete_publication)       | **DELETE** /api/v1/publications/{id} | Delete publication    |
-| [**get_publication_by_id**](PublicationResourceApi.md#get_publication_by_id) | **GET** /api/v1/publications/{id}    | Get publication by ID |
-| [**get_publications**](PublicationResourceApi.md#get_publications)           | **GET** /api/v1/publications         | Get all publications  |
-| [**update_publication**](PublicationResourceApi.md#update_publication)       | **PUT** /api/v1/publications         | Update publication    |
+| Method                                                                       | HTTP request                              | Description                                                             |
+| ---------------------------------------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| [**create_publication**](PublicationResourceApi.md#create_publication)       | **POST** /api/v1/publications             | Create publication                                                      |
+| [**delete_publication**](PublicationResourceApi.md#delete_publication)       | **DELETE** /api/v1/publications/{id}      | Delete publication                                                      |
+| [**get_publication_by_id**](PublicationResourceApi.md#get_publication_by_id) | **GET** /api/v1/publications/{id}         | Get publication by ID                                                   |
+| [**get_publications**](PublicationResourceApi.md#get_publications)           | **GET** /api/v1/publications              | Get all publications                                                    |
+| [**publish_bio_models**](PublicationResourceApi.md#publish_bio_models)       | **PUT** /api/v1/publications/{id}/publish | Publish selected BioModels and MathModels associated with a publication |
+| [**update_publication**](PublicationResourceApi.md#update_publication)       | **PUT** /api/v1/publications              | Update publication                                                      |
 
 # **create_publication**
 
@@ -74,6 +75,7 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 | Status code | Description           | Response headers |
 | ----------- | --------------------- | ---------------- |
 | **200**     | OK                    | -                |
+| **400**     | Bad Request.          | -                |
 | **401**     | Not Authenticated     | -                |
 | **403**     | Not Allowed           | -                |
 | **500**     | Data Access Exception | -                |
@@ -273,6 +275,77 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **publish_bio_models**
+
+> publish_bio_models(id, publish_models_request=publish_models_request)
+
+Publish selected BioModels and MathModels associated with a publication
+
+### Example
+
+```python
+import pyvcell._internal.api.vcell_client
+from pyvcell._internal.api.vcell_client.models.publish_models_request import PublishModelsRequest
+from pyvcell._internal.api.vcell_client.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://vcell.cam.uchc.edu
+# See configuration.py for a list of all supported configuration parameters.
+configuration = pyvcell._internal.api.vcell_client.Configuration(
+    host = "https://vcell.cam.uchc.edu"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Enter a context with an instance of the API client
+with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = pyvcell._internal.api.vcell_client.PublicationResourceApi(api_client)
+    id = 56 # int |
+    publish_models_request = pyvcell._internal.api.vcell_client.PublishModelsRequest() # PublishModelsRequest |  (optional)
+
+    try:
+        # Publish selected BioModels and MathModels associated with a publication
+        api_instance.publish_bio_models(id, publish_models_request=publish_models_request)
+    except Exception as e:
+        print("Exception when calling PublicationResourceApi->publish_bio_models: %s\n" % e)
+```
+
+### Parameters
+
+| Name                       | Type                                                | Description | Notes      |
+| -------------------------- | --------------------------------------------------- | ----------- | ---------- |
+| **id**                     | **int**                                             |             |
+| **publish_models_request** | [**PublishModelsRequest**](PublishModelsRequest.md) |             | [optional] |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[openId](../README.md#openId)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description           | Response headers |
+| ----------- | --------------------- | ---------------- |
+| **204**     | No Content            | -                |
+| **401**     | Not Authenticated     | -                |
+| **403**     | Not Allowed           | -                |
+| **404**     | Not found             | -                |
+| **500**     | Data Access Exception | -                |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **update_publication**
 
 > Publication update_publication(publication=publication)
@@ -337,6 +410,7 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 | Status code | Description           | Response headers |
 | ----------- | --------------------- | ---------------- |
 | **200**     | OK                    | -                |
+| **400**     | Bad Request.          | -                |
 | **401**     | Not Authenticated     | -                |
 | **403**     | Not Allowed           | -                |
 | **500**     | Data Access Exception | -                |

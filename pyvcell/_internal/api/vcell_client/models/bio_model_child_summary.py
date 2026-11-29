@@ -37,6 +37,7 @@ class BioModelChildSummary(BaseModel):
     app_types: Optional[List[MathType]] = Field(default=None, alias="appTypes")
     sim_names: Optional[List[List[StrictStr]]] = Field(default=None, alias="simNames")
     sim_annots: Optional[List[List[StrictStr]]] = Field(default=None, alias="simAnnots")
+    sim_keys: Optional[List[StrictStr]] = Field(default=None, alias="simKeys")
     geometry_dimensions: Optional[List[StrictInt]] = Field(default=None, alias="geometryDimensions")
     geometry_names: Optional[List[StrictStr]] = Field(default=None, alias="geometryNames")
     simulation_context_annotations: Optional[List[StrictStr]] = Field(
@@ -52,6 +53,7 @@ class BioModelChildSummary(BaseModel):
         "appTypes",
         "simNames",
         "simAnnots",
+        "simKeys",
         "geometryDimensions",
         "geometryNames",
         "simulationContextAnnotations",
@@ -129,6 +131,7 @@ class BioModelChildSummary(BaseModel):
             "appTypes": obj.get("appTypes"),
             "simNames": obj.get("simNames"),
             "simAnnots": obj.get("simAnnots"),
+            "simKeys": obj.get("simKeys"),
             "geometryDimensions": obj.get("geometryDimensions"),
             "geometryNames": obj.get("geometryNames"),
             "simulationContextAnnotations": obj.get("simulationContextAnnotations"),

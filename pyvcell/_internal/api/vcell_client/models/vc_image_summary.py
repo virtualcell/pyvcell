@@ -17,13 +17,12 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from pyvcell._internal.api.vcell_client.models.extent import Extent
-from pyvcell._internal.api.vcell_client.models.gif_image import GIFImage
 from pyvcell._internal.api.vcell_client.models.i_size import ISize
-from pyvcell._internal.api.vcell_client.models.v_cell_software_version import VCellSoftwareVersion
-from pyvcell._internal.api.vcell_client.models.version import Version
+from pyvcell._internal.api.vcell_client.models.preview_rep import PreviewRep
+from pyvcell._internal.api.vcell_client.models.version_rep import VersionRep
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -35,9 +34,9 @@ class VCImageSummary(BaseModel):
 
     size: Optional[ISize] = None
     extent: Optional[Extent] = None
-    version: Optional[Version] = None
-    preview: Optional[GIFImage] = None
-    software_version: Optional[VCellSoftwareVersion] = Field(default=None, alias="softwareVersion")
+    version: Optional[VersionRep] = None
+    preview: Optional[PreviewRep] = None
+    software_version: Optional[StrictStr] = Field(default=None, alias="softwareVersion")
     __properties: ClassVar[List[str]] = ["size", "extent", "version", "preview", "softwareVersion"]
 
     model_config = ConfigDict(
@@ -89,9 +88,6 @@ class VCImageSummary(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of preview
         if self.preview:
             _dict["preview"] = self.preview.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of software_version
-        if self.software_version:
-            _dict["softwareVersion"] = self.software_version.to_dict()
         return _dict
 
     @classmethod
@@ -111,10 +107,8 @@ class VCImageSummary(BaseModel):
         _obj = cls.model_validate({
             "size": ISize.from_dict(obj["size"]) if obj.get("size") is not None else None,
             "extent": Extent.from_dict(obj["extent"]) if obj.get("extent") is not None else None,
-            "version": Version.from_dict(obj["version"]) if obj.get("version") is not None else None,
-            "preview": GIFImage.from_dict(obj["preview"]) if obj.get("preview") is not None else None,
-            "softwareVersion": VCellSoftwareVersion.from_dict(obj["softwareVersion"])
-            if obj.get("softwareVersion") is not None
-            else None,
+            "version": VersionRep.from_dict(obj["version"]) if obj.get("version") is not None else None,
+            "preview": PreviewRep.from_dict(obj["preview"]) if obj.get("preview") is not None else None,
+            "softwareVersion": obj.get("softwareVersion"),
         })
         return _obj

@@ -14,6 +14,9 @@ info:
   version: 1.0.1
 servers:
   - url: https://vcell.cam.uchc.edu
+tags:
+  - name: Users & accounts
+    description: The signed-in user's account and own settings.
 paths:
   /api/v1/Simulation/{simID}/simulationStatus:
     get:
@@ -1559,6 +1562,158 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VCellHTTPError"
+  /api/v1/optimization:
+    get:
+      tags:
+        - Optimization Resource
+      summary: List optimization jobs for the authenticated user
+      operationId: listOptimizationJobs
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OptimizationJobStatus"
+        "401":
+          description: Not Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "403":
+          description: Not Allowed
+        "500":
+          description: Data Access Exception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+      security:
+        - openId:
+            - user
+    post:
+      tags:
+        - Optimization Resource
+      summary: Submit a new parameter estimation optimization job
+      operationId: submitOptimization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptProblem"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationJobStatus"
+        "401":
+          description: Not Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "403":
+          description: Not Allowed
+        "500":
+          description: Data Access Exception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+      security:
+        - openId:
+            - user
+  /api/v1/optimization/{optId}:
+    get:
+      tags:
+        - Optimization Resource
+      summary: "Get status, progress, or results of an optimization job"
+      operationId: getOptimizationStatus
+      parameters:
+        - name: optId
+          in: path
+          required: true
+          schema:
+            format: int64
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationJobStatus"
+        "401":
+          description: Not Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "403":
+          description: Not Allowed
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "500":
+          description: Data Access Exception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+      security:
+        - openId:
+            - user
+  /api/v1/optimization/{optId}/stop:
+    post:
+      tags:
+        - Optimization Resource
+      summary: Stop a running optimization job
+      operationId: stopOptimization
+      parameters:
+        - name: optId
+          in: path
+          required: true
+          schema:
+            format: int64
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationJobStatus"
+        "401":
+          description: Not Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "403":
+          description: Not Allowed
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "500":
+          description: Data Access Exception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+      security:
+        - openId:
+            - user
   /api/v1/publications:
     get:
       tags:
@@ -1597,6 +1752,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Publication"
+        "400":
+          description: Bad Request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
         "401":
           description: Not Authenticated
           content:
@@ -1636,6 +1797,12 @@ paths:
               schema:
                 format: int64
                 type: integer
+        "400":
+          description: Bad Request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
         "401":
           description: Not Authenticated
           content:
@@ -1695,6 +1862,54 @@ paths:
           schema:
             format: int64
             type: integer
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Not Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "403":
+          description: Not Allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "500":
+          description: Data Access Exception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+      security:
+        - openId:
+            - user
+  /api/v1/publications/{id}/publish:
+    put:
+      tags:
+        - Publication Resource
+      summary: Publish selected BioModels and MathModels associated with a publication
+      operationId: publishBioModels
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            format: int64
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishModelsRequest"
       responses:
         "204":
           description: No Content
@@ -1843,6 +2058,10 @@ paths:
           description: Need to login to Auth0
         "403":
           description: Not Allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
         "500":
           description: Internal Error
       security:
@@ -2099,6 +2318,140 @@ paths:
       security:
         - openId:
             - user
+  /api/v1/vcInfoContainer:
+    get:
+      tags:
+        - VC Info Container Resource
+      summary:
+        "Return a single bulk collection of metadata summaries (BioModels,\
+        \ MathModels, Geometries, Images) visible to the requester. Anonymous requests\
+        \ return public records only; an authenticated request additionally includes\
+        \ the requester's own and shared records."
+      operationId: getVCInfoContainer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCInfoContainerSummary"
+        "500":
+          description: Data Access Exception
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+  /api/v2/users/me/preferences:
+    get:
+      tags:
+        - Users & accounts
+      summary: Get your preferences
+      description:
+        "Returns all preferences stored for the signed-in user, sorted\
+        \ by key; an empty list if there are none. Requires a signed-in user with\
+        \ a linked VCell account, and acts on that user's own preferences only. Anonymous\
+        \ callers get 401 (not-authenticated): anonymous desktop users keep preferences\
+        \ locally. A login with no linked VCell account gets 403 (account-not-linked)."
+      operationId: getMyPreferences
+      responses:
+        "200":
+          description: The user's preferences.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+        "401":
+          description: "Problem not-authenticated: no valid sign-in."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem account-not-linked: the login has no linked VCell\
+            \ account."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
+    put:
+      tags:
+        - Users & accounts
+      summary: Replace your preferences
+      description:
+        "Replaces all preferences of the signed-in user with the ones sent,\
+        \ in one transaction, and returns what is now stored (sorted by key). Preferences\
+        \ not in the request are removed; an empty list removes them all. Keys must\
+        \ be unique; keys and values must be non-empty and at most 128 and 4000 characters\
+        \ as stored (a single quote is stored as 6 characters); at most 500 preferences.\
+        \ Requires a signed-in user with a linked VCell account, and acts on that\
+        \ user's own preferences only. Anonymous callers get 401 (not-authenticated):\
+        \ anonymous desktop users keep preferences locally. A login with no linked\
+        \ VCell account gets 403 (account-not-linked)."
+      operationId: replaceMyPreferences
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Preferences"
+        required: true
+      responses:
+        "200":
+          description: The preferences now stored.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+        "400":
+          description:
+            "Problem validation-failed (with errors[] naming each invalid\
+            \ field: required, too-long, duplicate) or bad-request (unreadable body)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: "Problem not-authenticated: no valid sign-in."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem account-not-linked: the login has no linked VCell\
+            \ account."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "413":
+          description: "Problem request-too-large: more than 500 preferences."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "415":
+          description: "Problem about:blank: the request body is not application/json."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
 components:
   schemas:
     AccesTokenRepresentationRecord:
@@ -2189,6 +2542,9 @@ components:
         privacy:
           format: int32
           type: integer
+        versionFlag:
+          format: int32
+          type: integer
         groupUsers:
           type: array
           items:
@@ -2250,6 +2606,10 @@ components:
             type: array
             items:
               type: string
+        simKeys:
+          type: array
+          items:
+            type: string
         geometryDimensions:
           type: array
           items:
@@ -2275,15 +2635,15 @@ components:
       type: object
       properties:
         version:
-          $ref: "#/components/schemas/Version"
+          $ref: "#/components/schemas/VersionRep"
         summary:
           $ref: "#/components/schemas/BioModelChildSummary"
         publicationInformation:
           type: array
           items:
-            $ref: "#/components/schemas/PublicationInfo"
+            $ref: "#/components/schemas/PublicationInfoRep"
         vCellSoftwareVersion:
-          $ref: "#/components/schemas/VCellSoftwareVersion"
+          type: string
     BiomodelRef:
       type: object
       properties:
@@ -2298,6 +2658,9 @@ components:
           format: int64
           type: integer
         versionFlag:
+          format: int32
+          type: integer
+        privacy:
           format: int32
           type: integer
     CompositeCurve:
@@ -2372,6 +2735,63 @@ components:
         z:
           format: double
           type: number
+    CopasiOptimizationMethod:
+      type: object
+      properties:
+        optimizationMethodType:
+          $ref: "#/components/schemas/CopasiOptimizationMethodOptimizationMethodType"
+        optimizationParameter:
+          type: array
+          items:
+            $ref: "#/components/schemas/CopasiOptimizationParameter"
+    CopasiOptimizationMethodOptimizationMethodType:
+      enum:
+        - SRES
+        - evolutionaryProgram
+        - geneticAlgorithm
+        - geneticAlgorithmSR
+        - hookeJeeves
+        - levenbergMarquardt
+        - nelderMead
+        - particleSwarm
+        - praxis
+        - randomSearch
+        - simulatedAnnealing
+        - steepestDescent
+        - truncatedNewton
+      type: string
+    CopasiOptimizationParameter:
+      type: object
+      properties:
+        dataType:
+          $ref: "#/components/schemas/CopasiOptimizationParameterDataType"
+        paramType:
+          $ref: "#/components/schemas/CopasiOptimizationParameterParamType"
+        value:
+          format: double
+          type: number
+    CopasiOptimizationParameterDataType:
+      enum:
+        - double
+        - int
+      type: string
+    CopasiOptimizationParameterParamType:
+      enum:
+        - coolingFactor
+        - iterationLimit
+        - numberOfGenerations
+        - numberOfIterations
+        - pf
+        - populationSize
+        - randomNumberGenerator
+        - rho
+        - scale
+        - seed
+        - startTemperature
+        - stdDeviation
+        - swarmSize
+        - tolerance
+      type: string
     Curve:
       required:
         - type
@@ -2668,6 +3088,26 @@ components:
           items:
             format: double
             type: number
+    FieldError:
+      description: One invalid field of a request that failed validation.
+      required:
+        - field
+        - code
+      type: object
+      properties:
+        field:
+          description: "Path of the field in the request body, for example 'preferences[2].value'."
+          type: string
+          example: "preferences[2].value"
+        code:
+          description:
+            "Stable machine-readable reason: 'required', 'too-long' or\
+            \ 'duplicate'. Clients branch on this, not on the message."
+          type: string
+          example: too-long
+        message:
+          description: "Human-readable explanation, safe to show to a user."
+          type: string
     FunctionCategory:
       enum:
         - PREDEFINED
@@ -2675,14 +3115,6 @@ components:
         - OUTPUTFUNCTION
         - POSTPROCESSFUNCTION
       type: string
-    GIFImage:
-      type: object
-      properties:
-        gifEncodedData:
-          format: binary
-          type: string
-        size:
-          $ref: "#/components/schemas/ISize"
     GeometryMode:
       enum:
         - GEOMETRY_SELECTIONS
@@ -2715,80 +3147,29 @@ components:
         extent:
           $ref: "#/components/schemas/Extent"
         imageRef:
-          $ref: "#/components/schemas/KeyValue"
+          type: string
         version:
-          $ref: "#/components/schemas/Version"
+          $ref: "#/components/schemas/VersionRep"
         softwareVersion:
-          $ref: "#/components/schemas/VCellSoftwareVersion"
-    GroupAccess:
-      required:
-        - groupid
+          type: string
+    GroupAccessRep:
       type: object
       properties:
+        type:
+          type: string
         groupid:
-          type: number
-        description:
           type: string
-      discriminator:
-        propertyName: type
-        mapping:
-          GroupAccessNone: "#/components/schemas/GroupAccessNone"
-          GroupAccessSome: "#/components/schemas/GroupAccessSome"
-          GroupAccessAll: "#/components/schemas/GroupAccessAll"
-    GroupAccessAll:
-      required:
-        - type
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/GroupMemberRep"
+    GroupMemberRep:
       type: object
-      allOf:
-        - $ref: "#/components/schemas/GroupAccess"
       properties:
-        type:
-          default: GroupAccessAll
-          type: string
-        description:
-          type: string
-    GroupAccessNone:
-      required:
-        - type
-      type: object
-      allOf:
-        - $ref: "#/components/schemas/GroupAccess"
-      properties:
-        type:
-          default: GroupAccessNone
-          type: string
-        description:
-          type: string
-    GroupAccessSome:
-      required:
-        - type
-      type: object
-      allOf:
-        - $ref: "#/components/schemas/GroupAccess"
-      properties:
-        type:
-          default: GroupAccessSome
-          type: string
-        hash:
-          type: number
-        groupMembers:
-          type: array
-          items:
-            $ref: "#/components/schemas/User"
-        hiddenMembers:
-          type: array
-          items:
-            type: boolean
-        description:
-          type: string
-        hiddenGroupMembers:
-          type: array
-          items:
-            $ref: "#/components/schemas/User"
-        normalGroupMembers:
-          type: array
-          items:
-            $ref: "#/components/schemas/User"
+        user:
+          $ref: "#/components/schemas/UserRep"
+        hidden:
+          type: boolean
     HelloWorldMessage:
       type: object
       properties:
@@ -2874,6 +3255,10 @@ components:
     MathModelChildSummary:
       type: object
       properties:
+        simKeys:
+          type: array
+          items:
+            type: string
         modelType:
           $ref: "#/components/schemas/MathType"
         geometryDimension:
@@ -2893,17 +3278,17 @@ components:
       type: object
       properties:
         version:
-          $ref: "#/components/schemas/Version"
+          $ref: "#/components/schemas/VersionRep"
         keyValue:
-          $ref: "#/components/schemas/KeyValue"
+          type: string
         modelInfo:
           $ref: "#/components/schemas/MathModelChildSummary"
         softwareVersion:
-          $ref: "#/components/schemas/VCellSoftwareVersion"
+          type: string
         publicationInfos:
           type: array
           items:
-            $ref: "#/components/schemas/PublicationInfo"
+            $ref: "#/components/schemas/PublicationInfoRep"
         annotatedFunctions:
           type: string
     MathType:
@@ -2948,6 +3333,92 @@ components:
           $ref: "#/components/schemas/ExportableDataType"
         datasetName:
           type: string
+    OptJobStatus:
+      enum:
+        - SUBMITTED
+        - QUEUED
+        - RUNNING
+        - COMPLETE
+        - FAILED
+        - STOPPED
+      type: string
+    OptProblem:
+      type: object
+      properties:
+        copasiOptimizationMethod:
+          $ref: "#/components/schemas/CopasiOptimizationMethod"
+        dataSet:
+          type: array
+          items:
+            type: array
+            items:
+              format: double
+              type: number
+        mathModelSbmlContents:
+          type: string
+        numberOfOptimizationRuns:
+          format: int32
+          type: integer
+        parameterDescriptionList:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParameterDescription"
+        referenceVariable:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferenceVariable"
+    OptProgressItem:
+      type: object
+      properties:
+        numFunctionEvaluations:
+          format: int32
+          type: integer
+        objFuncValue:
+          format: double
+          type: number
+    OptProgressReport:
+      type: object
+      properties:
+        bestParamValues:
+          type: object
+          additionalProperties:
+            format: double
+            type: number
+        progressItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptProgressItem"
+    OptResultSet:
+      type: object
+      properties:
+        numFunctionEvaluations:
+          format: int32
+          type: integer
+        objectiveFunction:
+          format: double
+          type: number
+        optParameterValues:
+          type: object
+          additionalProperties:
+            format: double
+            type: number
+        optProgressReport:
+          $ref: "#/components/schemas/OptProgressReport"
+    OptimizationJobStatus:
+      type: object
+      properties:
+        id:
+          $ref: "#/components/schemas/KeyValue"
+        status:
+          $ref: "#/components/schemas/OptJobStatus"
+        statusMessage:
+          type: string
+        htcJobId:
+          type: string
+        progressReport:
+          $ref: "#/components/schemas/OptProgressReport"
+        results:
+          $ref: "#/components/schemas/Vcellopt"
     Origin:
       type: object
       properties:
@@ -2966,6 +3437,122 @@ components:
           type: number
           xml:
             attribute: true
+    ParameterDescription:
+      type: object
+      properties:
+        initialValue:
+          format: double
+          type: number
+        maxValue:
+          format: double
+          type: number
+        minValue:
+          format: double
+          type: number
+        name:
+          type: string
+        scale:
+          format: double
+          type: number
+    Preference:
+      description:
+        "One preference of the signed-in user: an opaque key and its value.\
+        \ The desktop client decides what keys mean; the server stores them unchanged."
+      required:
+        - key
+        - value
+      type: object
+      properties:
+        key:
+          description:
+            "Preference key, unique within the user's preferences. At most\
+            \ 128 characters as stored, where each single quote (') is stored as 6\
+            \ characters."
+          maxLength: 128
+          minLength: 1
+          type: string
+          example: WARN3
+        value:
+          description:
+            "Preference value. At most 4000 characters as stored, where\
+            \ each single quote (') is stored as 6 characters."
+          maxLength: 4000
+          minLength: 1
+          type: string
+          example: "true"
+    Preferences:
+      description:
+        All preferences of the signed-in user. Read with GET; PUT replaces
+        the whole set with the one sent. Keys are unique; responses list them sorted
+        by key.
+      required:
+        - preferences
+      type: object
+      properties:
+        preferences:
+          description:
+            "The preferences, at most 500, with unique keys. An empty list\
+            \ means none."
+          maxItems: 500
+          type: array
+          items:
+            $ref: "#/components/schemas/Preference"
+    PreviewRep:
+      type: object
+      properties:
+        gifBase64:
+          type: string
+        width:
+          format: int32
+          type: integer
+        height:
+          format: int32
+          type: integer
+    Problem:
+      description:
+        "RFC 9457 problem details: the body of every /api/v2 error, sent\
+        \ as application/problem+json. Clients branch on 'type'. Problem types (under\
+        \ /api/problems/): bad-request (400), validation-failed (400), not-authenticated\
+        \ (401), account-not-linked (403), forbidden (403), not-found (404), request-too-large\
+        \ (413), internal-error (500), service-unavailable (503)."
+      required:
+        - type
+        - title
+        - status
+      type: object
+      properties:
+        type:
+          description:
+            "The machine-readable problem type: a relative URI /api/problems/<slug>,\
+            \ stable once published, or 'about:blank' for a plain HTTP status."
+          type: string
+          example: /api/problems/not-authenticated
+        title:
+          description: Fixed human-readable label of the problem type.
+          type: string
+          example: Authentication required
+        status:
+          format: int32
+          description: "The HTTP status code, repeated."
+          type: integer
+          example: 401
+        detail:
+          description: "Explanation for this occurrence, safe to show to a user."
+          type: string
+        instance:
+          description: The request path.
+          type: string
+          example: /api/v2/users/me/preferences
+        requestId:
+          description:
+            "The request id (also in the X-Request-Id header), to quote\
+            \ in a support request."
+          type: string
+        errors:
+          description: "For a failed validation: one entry per invalid field."
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
     Publication:
       type: object
       properties:
@@ -3005,13 +3592,13 @@ components:
             $ref: "#/components/schemas/MathmodelRef"
         date:
           $ref: "#/components/schemas/Date"
-    PublicationInfo:
+    PublicationInfoRep:
       type: object
       properties:
         publicationKey:
-          $ref: "#/components/schemas/KeyValue"
+          type: string
         versionKey:
-          $ref: "#/components/schemas/KeyValue"
+          type: string
         title:
           type: string
         authors:
@@ -3026,15 +3613,38 @@ components:
           type: string
         url:
           type: string
-        pubdate:
-          $ref: "#/components/schemas/Date"
         vcDocumentType:
-          $ref: "#/components/schemas/VCDocumentType"
+          type: string
         user:
-          $ref: "#/components/schemas/User"
-        theHashCode:
-          format: int32
+          $ref: "#/components/schemas/UserRep"
+        pubDate:
+          format: int64
           type: integer
+    PublishModelsRequest:
+      type: object
+      properties:
+        biomodelKeys:
+          type: array
+          items:
+            format: int64
+            type: integer
+        mathmodelKeys:
+          type: array
+          items:
+            format: int64
+            type: integer
+    ReferenceVariable:
+      type: object
+      properties:
+        referenceVariableType:
+          $ref: "#/components/schemas/ReferenceVariableReferenceVariableType"
+        varName:
+          type: string
+    ReferenceVariableReferenceVariableType:
+      enum:
+        - dependent
+        - independent
+      type: string
     SPECIAL_CLAIM:
       enum:
         - admins
@@ -3377,13 +3987,13 @@ components:
           type: string
         emailNotification:
           type: boolean
-    VCDocumentType:
-      enum:
-        - BIOMODEL_DOC
-        - MATHMODEL_DOC
-        - GEOMETRY_DOC
-        - EXTERNALFILE_DOC
-      type: string
+    UserRep:
+      type: object
+      properties:
+        userName:
+          type: string
+        key:
+          type: string
     VCImageSummary:
       type: object
       properties:
@@ -3392,11 +4002,30 @@ components:
         extent:
           $ref: "#/components/schemas/Extent"
         version:
-          $ref: "#/components/schemas/Version"
+          $ref: "#/components/schemas/VersionRep"
         preview:
-          $ref: "#/components/schemas/GIFImage"
+          $ref: "#/components/schemas/PreviewRep"
         softwareVersion:
-          $ref: "#/components/schemas/VCellSoftwareVersion"
+          type: string
+    VCInfoContainerSummary:
+      type: object
+      properties:
+        bioModelSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/BioModelSummary"
+        mathModelSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/MathModelSummary"
+        geometrySummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeometrySummary"
+        vcImageSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/VCImageSummary"
     VCSimulationIdentifier:
       type: object
       properties:
@@ -3412,39 +4041,6 @@ components:
         exceptionType:
           type: string
         message:
-          type: string
-    VCellSite:
-      enum:
-        - alpha
-        - beta
-        - rel
-        - other
-        - unknown
-      type: string
-    VCellSoftwareVersion:
-      type: object
-      properties:
-        softwareVersionString:
-          type: string
-        vcellSite:
-          $ref: "#/components/schemas/VCellSite"
-        buildNumber:
-          type: string
-        versionNumber:
-          type: string
-        majorVersion:
-          format: int32
-          type: integer
-        minorVersion:
-          format: int32
-          type: integer
-        patchVersion:
-          format: int32
-          type: integer
-        buildInt:
-          format: int32
-          type: integer
-        description:
           type: string
     VariableDomain:
       enum:
@@ -3493,44 +4089,47 @@ components:
           type: string
         typeName:
           type: string
-    Version:
+    Vcellopt:
+      type: object
+      properties:
+        optProblem:
+          $ref: "#/components/schemas/OptProblem"
+        optResultSet:
+          $ref: "#/components/schemas/OptResultSet"
+        status:
+          $ref: "#/components/schemas/VcelloptStatus"
+        statusMessage:
+          type: string
+    VcelloptStatus:
+      enum:
+        - complete
+        - failed
+        - queued
+        - running
+      type: string
+    VersionRep:
       type: object
       properties:
         versionKey:
-          $ref: "#/components/schemas/KeyValue"
-        annot:
           type: string
-        branchID:
-          type: number
-        branchPointRefKey:
-          $ref: "#/components/schemas/KeyValue"
-        date:
-          format: date-time
-          type: string
-          example: 2022-03-10
-        flag:
-          $ref: "#/components/schemas/VersionFlag"
-        groupAccess:
-          $ref: "#/components/schemas/GroupAccess"
         name:
           type: string
         owner:
-          $ref: "#/components/schemas/User"
-    VersionFlag:
-      type: object
-      properties:
-        versionFlag:
+          $ref: "#/components/schemas/UserRep"
+        branchPointRefKey:
+          type: string
+        branchId:
+          type: string
+        date:
+          format: int64
+          type: integer
+        flag:
           format: int32
           type: integer
-        intValue:
-          format: int32
-          type: integer
-        archived:
-          type: boolean
-        current:
-          type: boolean
-        published:
-          type: boolean
+        annotation:
+          type: string
+        groupAccess:
+          $ref: "#/components/schemas/GroupAccessRep"
   securitySchemes:
     openId:
       type: openIdConnect

@@ -25,11 +25,14 @@ __all__ = [
     "GeometryResourceApi",
     "HelloWorldApi",
     "MathModelResourceApi",
+    "OptimizationResourceApi",
     "PublicationResourceApi",
     "SimulationResourceApi",
     "SolverResourceApi",
     "UsersResourceApi",
+    "UsersAccountsApi",
     "VCImageResourceApi",
+    "VCInfoContainerResourceApi",
     "ApiResponse",
     "ApiClient",
     "Configuration",
@@ -51,6 +54,11 @@ __all__ = [
     "CompositeCurve",
     "ControlPointCurve",
     "Coordinate",
+    "CopasiOptimizationMethod",
+    "CopasiOptimizationMethodOptimizationMethodType",
+    "CopasiOptimizationParameter",
+    "CopasiOptimizationParameterDataType",
+    "CopasiOptimizationParameterParamType",
     "Curve",
     "CurveSelectionInfo",
     "DataIdentifier",
@@ -65,15 +73,13 @@ __all__ = [
     "FieldDataReference",
     "FieldDataSavedResults",
     "FieldDataShape",
+    "FieldError",
     "FunctionCategory",
-    "GIFImage",
     "GeometryMode",
     "GeometrySpecDTO",
     "GeometrySummary",
-    "GroupAccess",
-    "GroupAccessAll",
-    "GroupAccessNone",
-    "GroupAccessSome",
+    "GroupAccessRep",
+    "GroupMemberRep",
     "HelloWorldMessage",
     "HtcJobID",
     "HumanReadableExportData",
@@ -85,9 +91,23 @@ __all__ = [
     "MathmodelRef",
     "ModelType",
     "N5ExportRequest",
+    "OptJobStatus",
+    "OptProblem",
+    "OptProgressItem",
+    "OptProgressReport",
+    "OptResultSet",
+    "OptimizationJobStatus",
     "Origin",
+    "ParameterDescription",
+    "Preference",
+    "Preferences",
+    "PreviewRep",
+    "Problem",
     "Publication",
-    "PublicationInfo",
+    "PublicationInfoRep",
+    "PublishModelsRequest",
+    "ReferenceVariable",
+    "ReferenceVariableReferenceVariableType",
     "SPECIALCLAIM",
     "SampledCurve",
     "SchedulerStatus",
@@ -112,18 +132,18 @@ __all__ = [
     "UserIdentityJSONSafe",
     "UserLoginInfoForMapping",
     "UserRegistrationInfo",
-    "VCDocumentType",
+    "UserRep",
     "VCImageSummary",
+    "VCInfoContainerSummary",
     "VCSimulationIdentifier",
     "VCellHTTPError",
-    "VCellSite",
-    "VCellSoftwareVersion",
     "VariableDomain",
     "VariableMode",
     "VariableSpecs",
     "VariableType",
-    "Version",
-    "VersionFlag",
+    "Vcellopt",
+    "VcelloptStatus",
+    "VersionRep",
 ]
 
 # import apis into sdk package
@@ -134,6 +154,9 @@ from pyvcell._internal.api.vcell_client.api.field_data_resource_api import Field
 from pyvcell._internal.api.vcell_client.api.geometry_resource_api import GeometryResourceApi as GeometryResourceApi
 from pyvcell._internal.api.vcell_client.api.hello_world_api import HelloWorldApi as HelloWorldApi
 from pyvcell._internal.api.vcell_client.api.math_model_resource_api import MathModelResourceApi as MathModelResourceApi
+from pyvcell._internal.api.vcell_client.api.optimization_resource_api import (
+    OptimizationResourceApi as OptimizationResourceApi,
+)
 from pyvcell._internal.api.vcell_client.api.publication_resource_api import (
     PublicationResourceApi as PublicationResourceApi,
 )
@@ -142,7 +165,11 @@ from pyvcell._internal.api.vcell_client.api.simulation_resource_api import (
 )
 from pyvcell._internal.api.vcell_client.api.solver_resource_api import SolverResourceApi as SolverResourceApi
 from pyvcell._internal.api.vcell_client.api.users_resource_api import UsersResourceApi as UsersResourceApi
+from pyvcell._internal.api.vcell_client.api.users_accounts_api import UsersAccountsApi as UsersAccountsApi
 from pyvcell._internal.api.vcell_client.api.vc_image_resource_api import VCImageResourceApi as VCImageResourceApi
+from pyvcell._internal.api.vcell_client.api.vc_info_container_resource_api import (
+    VCInfoContainerResourceApi as VCInfoContainerResourceApi,
+)
 
 # import ApiClient
 from pyvcell._internal.api.vcell_client.api_response import ApiResponse as ApiResponse
@@ -174,6 +201,21 @@ from pyvcell._internal.api.vcell_client.models.biomodel_ref import BiomodelRef a
 from pyvcell._internal.api.vcell_client.models.composite_curve import CompositeCurve as CompositeCurve
 from pyvcell._internal.api.vcell_client.models.control_point_curve import ControlPointCurve as ControlPointCurve
 from pyvcell._internal.api.vcell_client.models.coordinate import Coordinate as Coordinate
+from pyvcell._internal.api.vcell_client.models.copasi_optimization_method import (
+    CopasiOptimizationMethod as CopasiOptimizationMethod,
+)
+from pyvcell._internal.api.vcell_client.models.copasi_optimization_method_optimization_method_type import (
+    CopasiOptimizationMethodOptimizationMethodType as CopasiOptimizationMethodOptimizationMethodType,
+)
+from pyvcell._internal.api.vcell_client.models.copasi_optimization_parameter import (
+    CopasiOptimizationParameter as CopasiOptimizationParameter,
+)
+from pyvcell._internal.api.vcell_client.models.copasi_optimization_parameter_data_type import (
+    CopasiOptimizationParameterDataType as CopasiOptimizationParameterDataType,
+)
+from pyvcell._internal.api.vcell_client.models.copasi_optimization_parameter_param_type import (
+    CopasiOptimizationParameterParamType as CopasiOptimizationParameterParamType,
+)
 from pyvcell._internal.api.vcell_client.models.curve import Curve as Curve
 from pyvcell._internal.api.vcell_client.models.curve_selection_info import CurveSelectionInfo as CurveSelectionInfo
 from pyvcell._internal.api.vcell_client.models.data_identifier import DataIdentifier as DataIdentifier
@@ -192,15 +234,13 @@ from pyvcell._internal.api.vcell_client.models.field_data_saved_results import (
     FieldDataSavedResults as FieldDataSavedResults,
 )
 from pyvcell._internal.api.vcell_client.models.field_data_shape import FieldDataShape as FieldDataShape
+from pyvcell._internal.api.vcell_client.models.field_error import FieldError as FieldError
 from pyvcell._internal.api.vcell_client.models.function_category import FunctionCategory as FunctionCategory
-from pyvcell._internal.api.vcell_client.models.gif_image import GIFImage as GIFImage
 from pyvcell._internal.api.vcell_client.models.geometry_mode import GeometryMode as GeometryMode
 from pyvcell._internal.api.vcell_client.models.geometry_spec_dto import GeometrySpecDTO as GeometrySpecDTO
 from pyvcell._internal.api.vcell_client.models.geometry_summary import GeometrySummary as GeometrySummary
-from pyvcell._internal.api.vcell_client.models.group_access import GroupAccess as GroupAccess
-from pyvcell._internal.api.vcell_client.models.group_access_all import GroupAccessAll as GroupAccessAll
-from pyvcell._internal.api.vcell_client.models.group_access_none import GroupAccessNone as GroupAccessNone
-from pyvcell._internal.api.vcell_client.models.group_access_some import GroupAccessSome as GroupAccessSome
+from pyvcell._internal.api.vcell_client.models.group_access_rep import GroupAccessRep as GroupAccessRep
+from pyvcell._internal.api.vcell_client.models.group_member_rep import GroupMemberRep as GroupMemberRep
 from pyvcell._internal.api.vcell_client.models.hello_world_message import HelloWorldMessage as HelloWorldMessage
 from pyvcell._internal.api.vcell_client.models.htc_job_id import HtcJobID as HtcJobID
 from pyvcell._internal.api.vcell_client.models.human_readable_export_data import (
@@ -216,9 +256,29 @@ from pyvcell._internal.api.vcell_client.models.math_type import MathType as Math
 from pyvcell._internal.api.vcell_client.models.mathmodel_ref import MathmodelRef as MathmodelRef
 from pyvcell._internal.api.vcell_client.models.model_type import ModelType as ModelType
 from pyvcell._internal.api.vcell_client.models.n5_export_request import N5ExportRequest as N5ExportRequest
+from pyvcell._internal.api.vcell_client.models.opt_job_status import OptJobStatus as OptJobStatus
+from pyvcell._internal.api.vcell_client.models.opt_problem import OptProblem as OptProblem
+from pyvcell._internal.api.vcell_client.models.opt_progress_item import OptProgressItem as OptProgressItem
+from pyvcell._internal.api.vcell_client.models.opt_progress_report import OptProgressReport as OptProgressReport
+from pyvcell._internal.api.vcell_client.models.opt_result_set import OptResultSet as OptResultSet
+from pyvcell._internal.api.vcell_client.models.optimization_job_status import (
+    OptimizationJobStatus as OptimizationJobStatus,
+)
 from pyvcell._internal.api.vcell_client.models.origin import Origin as Origin
+from pyvcell._internal.api.vcell_client.models.parameter_description import ParameterDescription as ParameterDescription
+from pyvcell._internal.api.vcell_client.models.preference import Preference as Preference
+from pyvcell._internal.api.vcell_client.models.preferences import Preferences as Preferences
+from pyvcell._internal.api.vcell_client.models.preview_rep import PreviewRep as PreviewRep
+from pyvcell._internal.api.vcell_client.models.problem import Problem as Problem
 from pyvcell._internal.api.vcell_client.models.publication import Publication as Publication
-from pyvcell._internal.api.vcell_client.models.publication_info import PublicationInfo as PublicationInfo
+from pyvcell._internal.api.vcell_client.models.publication_info_rep import PublicationInfoRep as PublicationInfoRep
+from pyvcell._internal.api.vcell_client.models.publish_models_request import (
+    PublishModelsRequest as PublishModelsRequest,
+)
+from pyvcell._internal.api.vcell_client.models.reference_variable import ReferenceVariable as ReferenceVariable
+from pyvcell._internal.api.vcell_client.models.reference_variable_reference_variable_type import (
+    ReferenceVariableReferenceVariableType as ReferenceVariableReferenceVariableType,
+)
 from pyvcell._internal.api.vcell_client.models.specialclaim import SPECIALCLAIM as SPECIALCLAIM
 from pyvcell._internal.api.vcell_client.models.sampled_curve import SampledCurve as SampledCurve
 from pyvcell._internal.api.vcell_client.models.scheduler_status import SchedulerStatus as SchedulerStatus
@@ -263,19 +323,19 @@ from pyvcell._internal.api.vcell_client.models.user_login_info_for_mapping impor
 from pyvcell._internal.api.vcell_client.models.user_registration_info import (
     UserRegistrationInfo as UserRegistrationInfo,
 )
-from pyvcell._internal.api.vcell_client.models.vc_document_type import VCDocumentType as VCDocumentType
+from pyvcell._internal.api.vcell_client.models.user_rep import UserRep as UserRep
 from pyvcell._internal.api.vcell_client.models.vc_image_summary import VCImageSummary as VCImageSummary
+from pyvcell._internal.api.vcell_client.models.vc_info_container_summary import (
+    VCInfoContainerSummary as VCInfoContainerSummary,
+)
 from pyvcell._internal.api.vcell_client.models.vc_simulation_identifier import (
     VCSimulationIdentifier as VCSimulationIdentifier,
 )
 from pyvcell._internal.api.vcell_client.models.v_cell_http_error import VCellHTTPError as VCellHTTPError
-from pyvcell._internal.api.vcell_client.models.v_cell_site import VCellSite as VCellSite
-from pyvcell._internal.api.vcell_client.models.v_cell_software_version import (
-    VCellSoftwareVersion as VCellSoftwareVersion,
-)
 from pyvcell._internal.api.vcell_client.models.variable_domain import VariableDomain as VariableDomain
 from pyvcell._internal.api.vcell_client.models.variable_mode import VariableMode as VariableMode
 from pyvcell._internal.api.vcell_client.models.variable_specs import VariableSpecs as VariableSpecs
 from pyvcell._internal.api.vcell_client.models.variable_type import VariableType as VariableType
-from pyvcell._internal.api.vcell_client.models.version import Version as Version
-from pyvcell._internal.api.vcell_client.models.version_flag import VersionFlag as VersionFlag
+from pyvcell._internal.api.vcell_client.models.vcellopt import Vcellopt as Vcellopt
+from pyvcell._internal.api.vcell_client.models.vcellopt_status import VcelloptStatus as VcelloptStatus
+from pyvcell._internal.api.vcell_client.models.version_rep import VersionRep as VersionRep

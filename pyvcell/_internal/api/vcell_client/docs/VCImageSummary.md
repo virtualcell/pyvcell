@@ -2,13 +2,13 @@
 
 ## Properties
 
-| Name                 | Type                                                | Description | Notes      |
-| -------------------- | --------------------------------------------------- | ----------- | ---------- |
-| **size**             | [**ISize**](ISize.md)                               |             | [optional] |
-| **extent**           | [**Extent**](Extent.md)                             |             | [optional] |
-| **version**          | [**Version**](Version.md)                           |             | [optional] |
-| **preview**          | [**GIFImage**](GIFImage.md)                         |             | [optional] |
-| **software_version** | [**VCellSoftwareVersion**](VCellSoftwareVersion.md) |             | [optional] |
+| Name                 | Type                            | Description | Notes      |
+| -------------------- | ------------------------------- | ----------- | ---------- |
+| **size**             | [**ISize**](ISize.md)           |             | [optional] |
+| **extent**           | [**Extent**](Extent.md)         |             | [optional] |
+| **version**          | [**VersionRep**](VersionRep.md) |             | [optional] |
+| **preview**          | [**PreviewRep**](PreviewRep.md) |             | [optional] |
+| **software_version** | **str**                         |             | [optional] |
 
 ## Example
 

@@ -31,6 +31,7 @@ class BioModel(BaseModel):
     bm_key: Optional[StrictStr] = Field(default=None, alias="bmKey")
     name: Optional[StrictStr] = None
     privacy: Optional[StrictInt] = None
+    version_flag: Optional[StrictInt] = Field(default=None, alias="versionFlag")
     group_users: Optional[List[StrictStr]] = Field(default=None, alias="groupUsers")
     saved_date: Optional[StrictInt] = Field(default=None, alias="savedDate")
     annot: Optional[StrictStr] = None
@@ -44,6 +45,7 @@ class BioModel(BaseModel):
         "bmKey",
         "name",
         "privacy",
+        "versionFlag",
         "groupUsers",
         "savedDate",
         "annot",
@@ -112,6 +114,7 @@ class BioModel(BaseModel):
             "bmKey": obj.get("bmKey"),
             "name": obj.get("name"),
             "privacy": obj.get("privacy"),
+            "versionFlag": obj.get("versionFlag"),
             "groupUsers": obj.get("groupUsers"),
             "savedDate": obj.get("savedDate"),
             "annot": obj.get("annot"),

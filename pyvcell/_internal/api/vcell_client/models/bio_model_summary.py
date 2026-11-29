@@ -17,12 +17,11 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from pyvcell._internal.api.vcell_client.models.bio_model_child_summary import BioModelChildSummary
-from pyvcell._internal.api.vcell_client.models.publication_info import PublicationInfo
-from pyvcell._internal.api.vcell_client.models.v_cell_software_version import VCellSoftwareVersion
-from pyvcell._internal.api.vcell_client.models.version import Version
+from pyvcell._internal.api.vcell_client.models.publication_info_rep import PublicationInfoRep
+from pyvcell._internal.api.vcell_client.models.version_rep import VersionRep
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,10 +31,10 @@ class BioModelSummary(BaseModel):
     BioModelSummary
     """  # noqa: E501
 
-    version: Optional[Version] = None
+    version: Optional[VersionRep] = None
     summary: Optional[BioModelChildSummary] = None
-    publication_information: Optional[List[PublicationInfo]] = Field(default=None, alias="publicationInformation")
-    v_cell_software_version: Optional[VCellSoftwareVersion] = Field(default=None, alias="vCellSoftwareVersion")
+    publication_information: Optional[List[PublicationInfoRep]] = Field(default=None, alias="publicationInformation")
+    v_cell_software_version: Optional[StrictStr] = Field(default=None, alias="vCellSoftwareVersion")
     __properties: ClassVar[List[str]] = ["version", "summary", "publicationInformation", "vCellSoftwareVersion"]
 
     model_config = ConfigDict(
@@ -88,9 +87,6 @@ class BioModelSummary(BaseModel):
                 if _item_publication_information:
                     _items.append(_item_publication_information.to_dict())
             _dict["publicationInformation"] = _items
-        # override the default output from pydantic by calling `to_dict()` of v_cell_software_version
-        if self.v_cell_software_version:
-            _dict["vCellSoftwareVersion"] = self.v_cell_software_version.to_dict()
         return _dict
 
     @classmethod
@@ -110,13 +106,11 @@ class BioModelSummary(BaseModel):
                 )
 
         _obj = cls.model_validate({
-            "version": Version.from_dict(obj["version"]) if obj.get("version") is not None else None,
+            "version": VersionRep.from_dict(obj["version"]) if obj.get("version") is not None else None,
             "summary": BioModelChildSummary.from_dict(obj["summary"]) if obj.get("summary") is not None else None,
-            "publicationInformation": [PublicationInfo.from_dict(_item) for _item in obj["publicationInformation"]]
+            "publicationInformation": [PublicationInfoRep.from_dict(_item) for _item in obj["publicationInformation"]]
             if obj.get("publicationInformation") is not None
             else None,
-            "vCellSoftwareVersion": VCellSoftwareVersion.from_dict(obj["vCellSoftwareVersion"])
-            if obj.get("vCellSoftwareVersion") is not None
-            else None,
+            "vCellSoftwareVersion": obj.get("vCellSoftwareVersion"),
         })
         return _obj

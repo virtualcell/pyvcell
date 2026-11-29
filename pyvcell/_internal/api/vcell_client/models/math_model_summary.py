@@ -20,9 +20,8 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from pyvcell._internal.api.vcell_client.models.math_model_child_summary import MathModelChildSummary
-from pyvcell._internal.api.vcell_client.models.publication_info import PublicationInfo
-from pyvcell._internal.api.vcell_client.models.v_cell_software_version import VCellSoftwareVersion
-from pyvcell._internal.api.vcell_client.models.version import Version
+from pyvcell._internal.api.vcell_client.models.publication_info_rep import PublicationInfoRep
+from pyvcell._internal.api.vcell_client.models.version_rep import VersionRep
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,11 +31,11 @@ class MathModelSummary(BaseModel):
     MathModelSummary
     """  # noqa: E501
 
-    version: Optional[Version] = None
+    version: Optional[VersionRep] = None
     key_value: Optional[StrictStr] = Field(default=None, alias="keyValue")
     model_info: Optional[MathModelChildSummary] = Field(default=None, alias="modelInfo")
-    software_version: Optional[VCellSoftwareVersion] = Field(default=None, alias="softwareVersion")
-    publication_infos: Optional[List[PublicationInfo]] = Field(default=None, alias="publicationInfos")
+    software_version: Optional[StrictStr] = Field(default=None, alias="softwareVersion")
+    publication_infos: Optional[List[PublicationInfoRep]] = Field(default=None, alias="publicationInfos")
     annotated_functions: Optional[StrictStr] = Field(default=None, alias="annotatedFunctions")
     __properties: ClassVar[List[str]] = [
         "version",
@@ -90,9 +89,6 @@ class MathModelSummary(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of model_info
         if self.model_info:
             _dict["modelInfo"] = self.model_info.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of software_version
-        if self.software_version:
-            _dict["softwareVersion"] = self.software_version.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in publication_infos (list)
         _items = []
         if self.publication_infos:
@@ -119,15 +115,13 @@ class MathModelSummary(BaseModel):
                 )
 
         _obj = cls.model_validate({
-            "version": Version.from_dict(obj["version"]) if obj.get("version") is not None else None,
+            "version": VersionRep.from_dict(obj["version"]) if obj.get("version") is not None else None,
             "keyValue": obj.get("keyValue"),
             "modelInfo": MathModelChildSummary.from_dict(obj["modelInfo"])
             if obj.get("modelInfo") is not None
             else None,
-            "softwareVersion": VCellSoftwareVersion.from_dict(obj["softwareVersion"])
-            if obj.get("softwareVersion") is not None
-            else None,
-            "publicationInfos": [PublicationInfo.from_dict(_item) for _item in obj["publicationInfos"]]
+            "softwareVersion": obj.get("softwareVersion"),
+            "publicationInfos": [PublicationInfoRep.from_dict(_item) for _item in obj["publicationInfos"]]
             if obj.get("publicationInfos") is not None
             else None,
             "annotatedFunctions": obj.get("annotatedFunctions"),
