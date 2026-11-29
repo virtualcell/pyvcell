@@ -1,13 +1,12 @@
 # PreviewRep
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**gif_base64** | **str** |  | [optional] 
-**width** | **int** |  | [optional] 
-**height** | **int** |  | [optional] 
+| Name           | Type    | Description | Notes      |
+| -------------- | ------- | ----------- | ---------- |
+| **gif_base64** | **str** |             | [optional] |
+| **width**      | **int** |             | [optional] |
+| **height**     | **int** |             | [optional] |
 
 ## Example
 
@@ -26,6 +25,5 @@ preview_rep_dict = preview_rep_instance.to_dict()
 # create an instance of PreviewRep from a dict
 preview_rep_from_dict = PreviewRep.from_dict(preview_rep_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

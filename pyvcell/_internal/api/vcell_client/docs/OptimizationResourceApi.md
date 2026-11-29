@@ -1,22 +1,21 @@
-# pyvcell._internal.api.vcell_client.OptimizationResourceApi
+# pyvcell.\_internal.api.vcell_client.OptimizationResourceApi
 
 All URIs are relative to *https://vcell.cam.uchc.edu*
 
-Method | HTTP request | Description
-------------- | ------------- | -------------
-[**get_optimization_status**](OptimizationResourceApi.md#get_optimization_status) | **GET** /api/v1/optimization/{optId} | Get status, progress, or results of an optimization job
-[**list_optimization_jobs**](OptimizationResourceApi.md#list_optimization_jobs) | **GET** /api/v1/optimization | List optimization jobs for the authenticated user
-[**stop_optimization**](OptimizationResourceApi.md#stop_optimization) | **POST** /api/v1/optimization/{optId}/stop | Stop a running optimization job
-[**submit_optimization**](OptimizationResourceApi.md#submit_optimization) | **POST** /api/v1/optimization | Submit a new parameter estimation optimization job
-
+| Method                                                                            | HTTP request                               | Description                                             |
+| --------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------- |
+| [**get_optimization_status**](OptimizationResourceApi.md#get_optimization_status) | **GET** /api/v1/optimization/{optId}       | Get status, progress, or results of an optimization job |
+| [**list_optimization_jobs**](OptimizationResourceApi.md#list_optimization_jobs)   | **GET** /api/v1/optimization               | List optimization jobs for the authenticated user       |
+| [**stop_optimization**](OptimizationResourceApi.md#stop_optimization)             | **POST** /api/v1/optimization/{optId}/stop | Stop a running optimization job                         |
+| [**submit_optimization**](OptimizationResourceApi.md#submit_optimization)         | **POST** /api/v1/optimization              | Submit a new parameter estimation optimization job      |
 
 # **get_optimization_status**
+
 > OptimizationJobStatus get_optimization_status(opt_id)
 
 Get status, progress, or results of an optimization job
 
 ### Example
-
 
 ```python
 import pyvcell._internal.api.vcell_client
@@ -39,7 +38,7 @@ configuration = pyvcell._internal.api.vcell_client.Configuration(
 with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = pyvcell._internal.api.vcell_client.OptimizationResourceApi(api_client)
-    opt_id = 56 # int | 
+    opt_id = 56 # int |
 
     try:
         # Get status, progress, or results of an optimization job
@@ -50,14 +49,11 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
         print("Exception when calling OptimizationResourceApi->get_optimization_status: %s\n" % e)
 ```
 
-
-
 ### Parameters
 
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **opt_id** | **int**|  | 
+| Name       | Type    | Description | Notes |
+| ---------- | ------- | ----------- | ----- |
+| **opt_id** | **int** |             |
 
 ### Return type
 
@@ -69,28 +65,28 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
- - **Accept**: application/json
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 ### HTTP response details
 
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-**401** | Not Authenticated |  -  |
-**403** | Not Allowed |  -  |
-**404** | Not found |  -  |
-**500** | Data Access Exception |  -  |
+| Status code | Description           | Response headers |
+| ----------- | --------------------- | ---------------- |
+| **200**     | OK                    | -                |
+| **401**     | Not Authenticated     | -                |
+| **403**     | Not Allowed           | -                |
+| **404**     | Not found             | -                |
+| **500**     | Data Access Exception | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **list_optimization_jobs**
+
 > List[OptimizationJobStatus] list_optimization_jobs()
 
 List optimization jobs for the authenticated user
 
 ### Example
-
 
 ```python
 import pyvcell._internal.api.vcell_client
@@ -123,8 +119,6 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
         print("Exception when calling OptimizationResourceApi->list_optimization_jobs: %s\n" % e)
 ```
 
-
-
 ### Parameters
 
 This endpoint does not need any parameter.
@@ -139,27 +133,27 @@ This endpoint does not need any parameter.
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
- - **Accept**: application/json
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 ### HTTP response details
 
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-**401** | Not Authenticated |  -  |
-**403** | Not Allowed |  -  |
-**500** | Data Access Exception |  -  |
+| Status code | Description           | Response headers |
+| ----------- | --------------------- | ---------------- |
+| **200**     | OK                    | -                |
+| **401**     | Not Authenticated     | -                |
+| **403**     | Not Allowed           | -                |
+| **500**     | Data Access Exception | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **stop_optimization**
+
 > OptimizationJobStatus stop_optimization(opt_id)
 
 Stop a running optimization job
 
 ### Example
-
 
 ```python
 import pyvcell._internal.api.vcell_client
@@ -182,7 +176,7 @@ configuration = pyvcell._internal.api.vcell_client.Configuration(
 with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = pyvcell._internal.api.vcell_client.OptimizationResourceApi(api_client)
-    opt_id = 56 # int | 
+    opt_id = 56 # int |
 
     try:
         # Stop a running optimization job
@@ -193,14 +187,11 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
         print("Exception when calling OptimizationResourceApi->stop_optimization: %s\n" % e)
 ```
 
-
-
 ### Parameters
 
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **opt_id** | **int**|  | 
+| Name       | Type    | Description | Notes |
+| ---------- | ------- | ----------- | ----- |
+| **opt_id** | **int** |             |
 
 ### Return type
 
@@ -212,28 +203,28 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
- - **Accept**: application/json
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 ### HTTP response details
 
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-**401** | Not Authenticated |  -  |
-**403** | Not Allowed |  -  |
-**404** | Not found |  -  |
-**500** | Data Access Exception |  -  |
+| Status code | Description           | Response headers |
+| ----------- | --------------------- | ---------------- |
+| **200**     | OK                    | -                |
+| **401**     | Not Authenticated     | -                |
+| **403**     | Not Allowed           | -                |
+| **404**     | Not found             | -                |
+| **500**     | Data Access Exception | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **submit_optimization**
+
 > OptimizationJobStatus submit_optimization(opt_problem=opt_problem)
 
 Submit a new parameter estimation optimization job
 
 ### Example
-
 
 ```python
 import pyvcell._internal.api.vcell_client
@@ -268,14 +259,11 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
         print("Exception when calling OptimizationResourceApi->submit_optimization: %s\n" % e)
 ```
 
-
-
 ### Parameters
 
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **opt_problem** | [**OptProblem**](OptProblem.md)|  | [optional] 
+| Name            | Type                            | Description | Notes      |
+| --------------- | ------------------------------- | ----------- | ---------- |
+| **opt_problem** | [**OptProblem**](OptProblem.md) |             | [optional] |
 
 ### Return type
 
@@ -287,17 +275,16 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
- - **Content-Type**: application/json
- - **Accept**: application/json
+- **Content-Type**: application/json
+- **Accept**: application/json
 
 ### HTTP response details
 
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-**401** | Not Authenticated |  -  |
-**403** | Not Allowed |  -  |
-**500** | Data Access Exception |  -  |
+| Status code | Description           | Response headers |
+| ----------- | --------------------- | ---------------- |
+| **200**     | OK                    | -                |
+| **401**     | Not Authenticated     | -                |
+| **403**     | Not Allowed           | -                |
+| **500**     | Data Access Exception | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-

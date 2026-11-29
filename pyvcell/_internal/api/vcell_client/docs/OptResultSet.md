@@ -1,14 +1,13 @@
 # OptResultSet
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**num_function_evaluations** | **int** |  | [optional] 
-**objective_function** | **float** |  | [optional] 
-**opt_parameter_values** | **Dict[str, float]** |  | [optional] 
-**opt_progress_report** | [**OptProgressReport**](OptProgressReport.md) |  | [optional] 
+| Name                         | Type                                          | Description | Notes      |
+| ---------------------------- | --------------------------------------------- | ----------- | ---------- |
+| **num_function_evaluations** | **int**                                       |             | [optional] |
+| **objective_function**       | **float**                                     |             | [optional] |
+| **opt_parameter_values**     | **Dict[str, float]**                          |             | [optional] |
+| **opt_progress_report**      | [**OptProgressReport**](OptProgressReport.md) |             | [optional] |
 
 ## Example
 
@@ -27,6 +26,5 @@ opt_result_set_dict = opt_result_set_instance.to_dict()
 # create an instance of OptResultSet from a dict
 opt_result_set_from_dict = OptResultSet.from_dict(opt_result_set_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

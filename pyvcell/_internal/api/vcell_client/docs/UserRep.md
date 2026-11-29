@@ -1,12 +1,11 @@
 # UserRep
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**user_name** | **str** |  | [optional] 
-**key** | **str** |  | [optional] 
+| Name          | Type    | Description | Notes      |
+| ------------- | ------- | ----------- | ---------- |
+| **user_name** | **str** |             | [optional] |
+| **key**       | **str** |             | [optional] |
 
 ## Example
 
@@ -25,6 +24,5 @@ user_rep_dict = user_rep_instance.to_dict()
 # create an instance of UserRep from a dict
 user_rep_from_dict = UserRep.from_dict(user_rep_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

@@ -4,9 +4,9 @@ All preferences of the signed-in user. Read with GET; PUT replaces the whole set
 
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**preferences** | [**List[Preference]**](Preference.md) | The preferences, at most 500, with unique keys. An empty list means none. | 
+| Name            | Type                                  | Description                                                               | Notes |
+| --------------- | ------------------------------------- | ------------------------------------------------------------------------- | ----- |
+| **preferences** | [**List[Preference]**](Preference.md) | The preferences, at most 500, with unique keys. An empty list means none. |
 
 ## Example
 
@@ -25,6 +25,5 @@ preferences_dict = preferences_instance.to_dict()
 # create an instance of Preferences from a dict
 preferences_from_dict = Preferences.from_dict(preferences_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

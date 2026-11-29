@@ -1,14 +1,13 @@
 # Vcellopt
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**opt_problem** | [**OptProblem**](OptProblem.md) |  | [optional] 
-**opt_result_set** | [**OptResultSet**](OptResultSet.md) |  | [optional] 
-**status** | [**VcelloptStatus**](VcelloptStatus.md) |  | [optional] 
-**status_message** | **str** |  | [optional] 
+| Name               | Type                                    | Description | Notes      |
+| ------------------ | --------------------------------------- | ----------- | ---------- |
+| **opt_problem**    | [**OptProblem**](OptProblem.md)         |             | [optional] |
+| **opt_result_set** | [**OptResultSet**](OptResultSet.md)     |             | [optional] |
+| **status**         | [**VcelloptStatus**](VcelloptStatus.md) |             | [optional] |
+| **status_message** | **str**                                 |             | [optional] |
 
 ## Example
 
@@ -27,6 +26,5 @@ vcellopt_dict = vcellopt_instance.to_dict()
 # create an instance of Vcellopt from a dict
 vcellopt_from_dict = Vcellopt.from_dict(vcellopt_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

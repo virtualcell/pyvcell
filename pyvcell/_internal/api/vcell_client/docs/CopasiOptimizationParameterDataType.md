@@ -1,12 +1,9 @@
 # CopasiOptimizationParameterDataType
 
-
 ## Enum
 
-* `DOUBLE` (value: `'double'`)
+- `DOUBLE` (value: `'double'`)
 
-* `INT` (value: `'int'`)
+- `INT` (value: `'int'`)
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

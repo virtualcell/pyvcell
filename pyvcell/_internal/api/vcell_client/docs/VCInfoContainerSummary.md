@@ -1,14 +1,13 @@
 # VCInfoContainerSummary
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**bio_model_summaries** | [**List[BioModelSummary]**](BioModelSummary.md) |  | [optional] 
-**math_model_summaries** | [**List[MathModelSummary]**](MathModelSummary.md) |  | [optional] 
-**geometry_summaries** | [**List[GeometrySummary]**](GeometrySummary.md) |  | [optional] 
-**vc_image_summaries** | [**List[VCImageSummary]**](VCImageSummary.md) |  | [optional] 
+| Name                     | Type                                              | Description | Notes      |
+| ------------------------ | ------------------------------------------------- | ----------- | ---------- |
+| **bio_model_summaries**  | [**List[BioModelSummary]**](BioModelSummary.md)   |             | [optional] |
+| **math_model_summaries** | [**List[MathModelSummary]**](MathModelSummary.md) |             | [optional] |
+| **geometry_summaries**   | [**List[GeometrySummary]**](GeometrySummary.md)   |             | [optional] |
+| **vc_image_summaries**   | [**List[VCImageSummary]**](VCImageSummary.md)     |             | [optional] |
 
 ## Example
 
@@ -27,6 +26,5 @@ vc_info_container_summary_dict = vc_info_container_summary_instance.to_dict()
 # create an instance of VCInfoContainerSummary from a dict
 vc_info_container_summary_from_dict = VCInfoContainerSummary.from_dict(vc_info_container_summary_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

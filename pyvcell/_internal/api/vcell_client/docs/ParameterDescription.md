@@ -1,15 +1,14 @@
 # ParameterDescription
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**initial_value** | **float** |  | [optional] 
-**max_value** | **float** |  | [optional] 
-**min_value** | **float** |  | [optional] 
-**name** | **str** |  | [optional] 
-**scale** | **float** |  | [optional] 
+| Name              | Type      | Description | Notes      |
+| ----------------- | --------- | ----------- | ---------- |
+| **initial_value** | **float** |             | [optional] |
+| **max_value**     | **float** |             | [optional] |
+| **min_value**     | **float** |             | [optional] |
+| **name**          | **str**   |             | [optional] |
+| **scale**         | **float** |             | [optional] |
 
 ## Example
 
@@ -28,6 +27,5 @@ parameter_description_dict = parameter_description_instance.to_dict()
 # create an instance of ParameterDescription from a dict
 parameter_description_from_dict = ParameterDescription.from_dict(parameter_description_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

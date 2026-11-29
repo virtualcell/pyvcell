@@ -4,15 +4,15 @@ RFC 9457 problem details: the body of every /api/v2 error, sent as application/p
 
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**type** | **str** | The machine-readable problem type: a relative URI /api/problems/&lt;slug&gt;, stable once published, or &#39;about:blank&#39; for a plain HTTP status. | 
-**title** | **str** | Fixed human-readable label of the problem type. | 
-**status** | **int** | The HTTP status code, repeated. | 
-**detail** | **str** | Explanation for this occurrence, safe to show to a user. | [optional] 
-**instance** | **str** | The request path. | [optional] 
-**request_id** | **str** | The request id (also in the X-Request-Id header), to quote in a support request. | [optional] 
-**errors** | [**List[FieldError]**](FieldError.md) | For a failed validation: one entry per invalid field. | [optional] 
+| Name           | Type                                  | Description                                                                                                                                            | Notes      |
+| -------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| **type**       | **str**                               | The machine-readable problem type: a relative URI /api/problems/&lt;slug&gt;, stable once published, or &#39;about:blank&#39; for a plain HTTP status. |
+| **title**      | **str**                               | Fixed human-readable label of the problem type.                                                                                                        |
+| **status**     | **int**                               | The HTTP status code, repeated.                                                                                                                        |
+| **detail**     | **str**                               | Explanation for this occurrence, safe to show to a user.                                                                                               | [optional] |
+| **instance**   | **str**                               | The request path.                                                                                                                                      | [optional] |
+| **request_id** | **str**                               | The request id (also in the X-Request-Id header), to quote in a support request.                                                                       | [optional] |
+| **errors**     | [**List[FieldError]**](FieldError.md) | For a failed validation: one entry per invalid field.                                                                                                  | [optional] |
 
 ## Example
 
@@ -31,6 +31,5 @@ problem_dict = problem_instance.to_dict()
 # create an instance of Problem from a dict
 problem_from_dict = Problem.from_dict(problem_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

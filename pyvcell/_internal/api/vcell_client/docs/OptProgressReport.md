@@ -1,12 +1,11 @@
 # OptProgressReport
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**best_param_values** | **Dict[str, float]** |  | [optional] 
-**progress_items** | [**List[OptProgressItem]**](OptProgressItem.md) |  | [optional] 
+| Name                  | Type                                            | Description | Notes      |
+| --------------------- | ----------------------------------------------- | ----------- | ---------- |
+| **best_param_values** | **Dict[str, float]**                            |             | [optional] |
+| **progress_items**    | [**List[OptProgressItem]**](OptProgressItem.md) |             | [optional] |
 
 ## Example
 
@@ -25,6 +24,5 @@ opt_progress_report_dict = opt_progress_report_instance.to_dict()
 # create an instance of OptProgressReport from a dict
 opt_progress_report_from_dict = OptProgressReport.from_dict(opt_progress_report_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

@@ -1,20 +1,17 @@
 # OptJobStatus
 
-
 ## Enum
 
-* `SUBMITTED` (value: `'SUBMITTED'`)
+- `SUBMITTED` (value: `'SUBMITTED'`)
 
-* `QUEUED` (value: `'QUEUED'`)
+- `QUEUED` (value: `'QUEUED'`)
 
-* `RUNNING` (value: `'RUNNING'`)
+- `RUNNING` (value: `'RUNNING'`)
 
-* `COMPLETE` (value: `'COMPLETE'`)
+- `COMPLETE` (value: `'COMPLETE'`)
 
-* `FAILED` (value: `'FAILED'`)
+- `FAILED` (value: `'FAILED'`)
 
-* `STOPPED` (value: `'STOPPED'`)
+- `STOPPED` (value: `'STOPPED'`)
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

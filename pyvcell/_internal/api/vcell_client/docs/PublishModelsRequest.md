@@ -1,12 +1,11 @@
 # PublishModelsRequest
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**biomodel_keys** | **List[int]** |  | [optional] 
-**mathmodel_keys** | **List[int]** |  | [optional] 
+| Name               | Type          | Description | Notes      |
+| ------------------ | ------------- | ----------- | ---------- |
+| **biomodel_keys**  | **List[int]** |             | [optional] |
+| **mathmodel_keys** | **List[int]** |             | [optional] |
 
 ## Example
 
@@ -25,6 +24,5 @@ publish_models_request_dict = publish_models_request_instance.to_dict()
 # create an instance of PublishModelsRequest from a dict
 publish_models_request_from_dict = PublishModelsRequest.from_dict(publish_models_request_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

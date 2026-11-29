@@ -1,12 +1,11 @@
 # ReferenceVariable
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**reference_variable_type** | [**ReferenceVariableReferenceVariableType**](ReferenceVariableReferenceVariableType.md) |  | [optional] 
-**var_name** | **str** |  | [optional] 
+| Name                        | Type                                                                                    | Description | Notes      |
+| --------------------------- | --------------------------------------------------------------------------------------- | ----------- | ---------- |
+| **reference_variable_type** | [**ReferenceVariableReferenceVariableType**](ReferenceVariableReferenceVariableType.md) |             | [optional] |
+| **var_name**                | **str**                                                                                 |             | [optional] |
 
 ## Example
 
@@ -25,6 +24,5 @@ reference_variable_dict = reference_variable_instance.to_dict()
 # create an instance of ReferenceVariable from a dict
 reference_variable_from_dict = ReferenceVariable.from_dict(reference_variable_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

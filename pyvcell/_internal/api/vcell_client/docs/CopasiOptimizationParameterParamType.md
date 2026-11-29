@@ -1,36 +1,33 @@
 # CopasiOptimizationParameterParamType
 
-
 ## Enum
 
-* `COOLINGFACTOR` (value: `'coolingFactor'`)
+- `COOLINGFACTOR` (value: `'coolingFactor'`)
 
-* `ITERATIONLIMIT` (value: `'iterationLimit'`)
+- `ITERATIONLIMIT` (value: `'iterationLimit'`)
 
-* `NUMBEROFGENERATIONS` (value: `'numberOfGenerations'`)
+- `NUMBEROFGENERATIONS` (value: `'numberOfGenerations'`)
 
-* `NUMBEROFITERATIONS` (value: `'numberOfIterations'`)
+- `NUMBEROFITERATIONS` (value: `'numberOfIterations'`)
 
-* `PF` (value: `'pf'`)
+- `PF` (value: `'pf'`)
 
-* `POPULATIONSIZE` (value: `'populationSize'`)
+- `POPULATIONSIZE` (value: `'populationSize'`)
 
-* `RANDOMNUMBERGENERATOR` (value: `'randomNumberGenerator'`)
+- `RANDOMNUMBERGENERATOR` (value: `'randomNumberGenerator'`)
 
-* `RHO` (value: `'rho'`)
+- `RHO` (value: `'rho'`)
 
-* `SCALE` (value: `'scale'`)
+- `SCALE` (value: `'scale'`)
 
-* `SEED` (value: `'seed'`)
+- `SEED` (value: `'seed'`)
 
-* `STARTTEMPERATURE` (value: `'startTemperature'`)
+- `STARTTEMPERATURE` (value: `'startTemperature'`)
 
-* `STDDEVIATION` (value: `'stdDeviation'`)
+- `STDDEVIATION` (value: `'stdDeviation'`)
 
-* `SWARMSIZE` (value: `'swarmSize'`)
+- `SWARMSIZE` (value: `'swarmSize'`)
 
-* `TOLERANCE` (value: `'tolerance'`)
+- `TOLERANCE` (value: `'tolerance'`)
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

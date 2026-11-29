@@ -1,12 +1,11 @@
 # CopasiOptimizationMethod
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**optimization_method_type** | [**CopasiOptimizationMethodOptimizationMethodType**](CopasiOptimizationMethodOptimizationMethodType.md) |  | [optional] 
-**optimization_parameter** | [**List[CopasiOptimizationParameter]**](CopasiOptimizationParameter.md) |  | [optional] 
+| Name                         | Type                                                                                                    | Description | Notes      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- | ----------- | ---------- |
+| **optimization_method_type** | [**CopasiOptimizationMethodOptimizationMethodType**](CopasiOptimizationMethodOptimizationMethodType.md) |             | [optional] |
+| **optimization_parameter**   | [**List[CopasiOptimizationParameter]**](CopasiOptimizationParameter.md)                                 |             | [optional] |
 
 ## Example
 
@@ -25,6 +24,5 @@ copasi_optimization_method_dict = copasi_optimization_method_instance.to_dict()
 # create an instance of CopasiOptimizationMethod from a dict
 copasi_optimization_method_from_dict = CopasiOptimizationMethod.from_dict(copasi_optimization_method_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

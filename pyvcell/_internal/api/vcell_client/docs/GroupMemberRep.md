@@ -1,12 +1,11 @@
 # GroupMemberRep
 
-
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**user** | [**UserRep**](UserRep.md) |  | [optional] 
-**hidden** | **bool** |  | [optional] 
+| Name       | Type                      | Description | Notes      |
+| ---------- | ------------------------- | ----------- | ---------- |
+| **user**   | [**UserRep**](UserRep.md) |             | [optional] |
+| **hidden** | **bool**                  |             | [optional] |
 
 ## Example
 
@@ -25,6 +24,5 @@ group_member_rep_dict = group_member_rep_instance.to_dict()
 # create an instance of GroupMemberRep from a dict
 group_member_rep_from_dict = GroupMemberRep.from_dict(group_member_rep_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-

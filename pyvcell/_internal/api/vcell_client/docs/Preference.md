@@ -4,10 +4,10 @@ One preference of the signed-in user: an opaque key and its value. The desktop c
 
 ## Properties
 
-Name | Type | Description | Notes
------------- | ------------- | ------------- | -------------
-**key** | **str** | Preference key, unique within the user&#39;s preferences. At most 128 characters as stored, where each single quote (&#39;) is stored as 6 characters. | 
-**value** | **str** | Preference value. At most 4000 characters as stored, where each single quote (&#39;) is stored as 6 characters. | 
+| Name      | Type    | Description                                                                                                                                            | Notes |
+| --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **key**   | **str** | Preference key, unique within the user&#39;s preferences. At most 128 characters as stored, where each single quote (&#39;) is stored as 6 characters. |
+| **value** | **str** | Preference value. At most 4000 characters as stored, where each single quote (&#39;) is stored as 6 characters.                                        |
 
 ## Example
 
@@ -26,6 +26,5 @@ preference_dict = preference_instance.to_dict()
 # create an instance of Preference from a dict
 preference_from_dict = Preference.from_dict(preference_dict)
 ```
+
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
-
-
