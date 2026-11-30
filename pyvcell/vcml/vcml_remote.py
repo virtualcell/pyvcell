@@ -29,6 +29,14 @@ from pyvcell.vcml.utils import load_vcml_str, to_vcml_str
 
 _TERMINAL_STATUSES = {Status.COMPLETED, Status.FAILED, Status.STOPPED}
 
+# The VCell server ``connect()`` uses when no ``api_base_url`` is given.
+#
+# Temporarily the DEV site, so pyvcell exercises VCell's REST API migration (v0 RPC -> /api/v2) as a second
+# client while it happens. Those intermediate server changes are deployed only to dev. **Set this back to
+# "https://vcell.cam.uchc.edu" (production) before the next pyvcell release**: released pyvcell talks to prod.
+# Pass ``api_base_url`` explicitly to use another site.
+DEFAULT_API_BASE_URL = "https://vcell-dev.cam.uchc.edu"
+
 _cached_api_client: ApiClient | None = None
 
 
@@ -42,7 +50,7 @@ def _resolve_api_client(api_client: ApiClient | None) -> ApiClient:
 
 
 def connect(
-    api_base_url: str = "https://vcell.cam.uchc.edu",
+    api_base_url: str = DEFAULT_API_BASE_URL,
     login: bool = False,
     client_id: str = "cjoWhd7W8A8znf7Z7vizyvKJCiqTgRtf",
     issuer_url: str = "https://dev-dzhx7i2db3x3kkvq.us.auth0.com",
@@ -56,7 +64,7 @@ def connect(
     saving models.
 
     Args:
-        api_base_url: VCell server URL.
+        api_base_url: VCell server URL. Defaults to :data:`DEFAULT_API_BASE_URL` (currently the dev site).
         login: If ``True``, open a browser for interactive OAuth2 login.
         client_id: OAuth2 client ID (only used when ``login=True``).
         issuer_url: OAuth2 issuer URL (only used when ``login=True``).
