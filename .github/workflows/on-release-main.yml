@@ -21,6 +21,15 @@ jobs:
         id: vars
         run: echo tag=${GITHUB_REF#refs/*/} >> $GITHUB_OUTPUT
 
+      # connect() may point at the VCell dev site while VCell's REST API migration is under way
+      # (pyvcell/vcml/vcml_remote.py, DEFAULT_API_BASE_URL). Released pyvcell must talk to production.
+      - name: Refuse to publish with a non-production default server
+        run: |
+          if ! grep -qx 'DEFAULT_API_BASE_URL = "https://vcell.cam.uchc.edu"' pyvcell/vcml/vcml_remote.py; then
+            echo "::error file=pyvcell/vcml/vcml_remote.py::DEFAULT_API_BASE_URL is not https://vcell.cam.uchc.edu (production). Set it back before releasing."
+            exit 1
+          fi
+
       - name: Build and publish
         run: |
           source .venv/bin/activate

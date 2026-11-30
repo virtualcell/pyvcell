@@ -34,6 +34,7 @@ _TERMINAL_STATUSES = {Status.COMPLETED, Status.FAILED, Status.STOPPED}
 # Temporarily the DEV site, so pyvcell exercises VCell's REST API migration (v0 RPC -> /api/v2) as a second
 # client while it happens. Those intermediate server changes are deployed only to dev. **Set this back to
 # "https://vcell.cam.uchc.edu" (production) before the next pyvcell release**: released pyvcell talks to prod.
+# The release workflow (.github/workflows/on-release-main.yml) refuses to publish until it is.
 # Pass ``api_base_url`` explicitly to use another site.
 DEFAULT_API_BASE_URL = "https://vcell-dev.cam.uchc.edu"
 
