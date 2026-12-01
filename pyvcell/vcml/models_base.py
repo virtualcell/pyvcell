@@ -27,3 +27,6 @@ class Version(VcmlNode):
     date: str | None = None
     owner_name: str | None = None
     owner_id: str | None = None
+    # key of the earlier, mathematically equivalent edition whose results a simulation shows (<ParentSimRef>);
+    # the server sets it on save, and only on a simulation's version
+    parent_sim_ref: str | None = None

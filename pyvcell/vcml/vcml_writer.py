@@ -87,6 +87,8 @@ class VcmlWriter:
             if version.owner_id is not None:
                 owner_attrs["Identifier"] = version.owner_id
             version_element.append(Element("Owner", attrib=owner_attrs))
+        if version.parent_sim_ref is not None:
+            version_element.append(Element("ParentSimRef", KeyValue=version.parent_sim_ref))
         parent.append(version_element)
 
     def write_biomodel(self, biomodel: Biomodel, parent: _Element) -> None:

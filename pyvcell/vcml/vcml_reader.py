@@ -107,6 +107,7 @@ class BiomodelVisitor(XMLVisitor):
         if key is None:
             return None
         owner_elem = version_elem.find(f"{{{ns}}}Owner" if ns else "Owner")
+        parent_sim_ref_elem = version_elem.find(f"{{{ns}}}ParentSimRef" if ns else "ParentSimRef")
         return vc.Version(
             key=key,
             name=version_elem.get("Name"),
@@ -114,6 +115,7 @@ class BiomodelVisitor(XMLVisitor):
             date=version_elem.get("Date"),
             owner_name=owner_elem.get("Name") if owner_elem is not None else None,
             owner_id=owner_elem.get("Identifier") if owner_elem is not None else None,
+            parent_sim_ref=parent_sim_ref_elem.get("KeyValue") if parent_sim_ref_elem is not None else None,
         )
 
     def visit_Model(self, element: _Element, node: vc.Biomodel) -> None:
