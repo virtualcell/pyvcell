@@ -26,7 +26,9 @@ __all__ = [
     "HelloWorldApi",
     "MathModelResourceApi",
     "PublicationResourceApi",
+    "ServerApi",
     "SimulationResourceApi",
+    "SimulationsApi",
     "SolverResourceApi",
     "UsersResourceApi",
     "VCImageResourceApi",
@@ -48,6 +50,7 @@ __all__ = [
     "BioModelChildSummary",
     "BioModelSummary",
     "BiomodelRef",
+    "Capabilities",
     "CompositeCurve",
     "ControlPointCurve",
     "Coordinate",
@@ -65,6 +68,7 @@ __all__ = [
     "FieldDataReference",
     "FieldDataSavedResults",
     "FieldDataShape",
+    "FieldError",
     "FunctionCategory",
     "GIFImage",
     "GeometryMode",
@@ -79,6 +83,7 @@ __all__ = [
     "HumanReadableExportData",
     "ISize",
     "Identity",
+    "JobState",
     "MathModelChildSummary",
     "MathModelSummary",
     "MathType",
@@ -86,16 +91,24 @@ __all__ = [
     "ModelType",
     "N5ExportRequest",
     "Origin",
+    "Problem",
     "Publication",
     "PublicationInfo",
+    "RunRequestKind",
+    "RunRequestState",
     "SPECIALCLAIM",
     "SampledCurve",
     "SchedulerStatus",
     "SimulationExecutionStatusRecord",
+    "SimulationJob",
     "SimulationJobStatusRecord",
     "SimulationMessage",
     "SimulationQueueEntryStatusRecord",
     "SimulationQueueID",
+    "SimulationRun",
+    "SimulationRunRequest",
+    "SimulationRunStatus",
+    "SimulationState",
     "SimulationStatusPersistentRecord",
     "SourceModel",
     "SpatialSelection",
@@ -137,9 +150,11 @@ from pyvcell._internal.api.vcell_client.api.math_model_resource_api import MathM
 from pyvcell._internal.api.vcell_client.api.publication_resource_api import (
     PublicationResourceApi as PublicationResourceApi,
 )
+from pyvcell._internal.api.vcell_client.api.server_api import ServerApi as ServerApi
 from pyvcell._internal.api.vcell_client.api.simulation_resource_api import (
     SimulationResourceApi as SimulationResourceApi,
 )
+from pyvcell._internal.api.vcell_client.api.simulations_api import SimulationsApi as SimulationsApi
 from pyvcell._internal.api.vcell_client.api.solver_resource_api import SolverResourceApi as SolverResourceApi
 from pyvcell._internal.api.vcell_client.api.users_resource_api import UsersResourceApi as UsersResourceApi
 from pyvcell._internal.api.vcell_client.api.vc_image_resource_api import VCImageResourceApi as VCImageResourceApi
@@ -171,6 +186,7 @@ from pyvcell._internal.api.vcell_client.models.bio_model_child_summary import (
 )
 from pyvcell._internal.api.vcell_client.models.bio_model_summary import BioModelSummary as BioModelSummary
 from pyvcell._internal.api.vcell_client.models.biomodel_ref import BiomodelRef as BiomodelRef
+from pyvcell._internal.api.vcell_client.models.capabilities import Capabilities as Capabilities
 from pyvcell._internal.api.vcell_client.models.composite_curve import CompositeCurve as CompositeCurve
 from pyvcell._internal.api.vcell_client.models.control_point_curve import ControlPointCurve as ControlPointCurve
 from pyvcell._internal.api.vcell_client.models.coordinate import Coordinate as Coordinate
@@ -192,6 +208,7 @@ from pyvcell._internal.api.vcell_client.models.field_data_saved_results import (
     FieldDataSavedResults as FieldDataSavedResults,
 )
 from pyvcell._internal.api.vcell_client.models.field_data_shape import FieldDataShape as FieldDataShape
+from pyvcell._internal.api.vcell_client.models.field_error import FieldError as FieldError
 from pyvcell._internal.api.vcell_client.models.function_category import FunctionCategory as FunctionCategory
 from pyvcell._internal.api.vcell_client.models.gif_image import GIFImage as GIFImage
 from pyvcell._internal.api.vcell_client.models.geometry_mode import GeometryMode as GeometryMode
@@ -208,6 +225,7 @@ from pyvcell._internal.api.vcell_client.models.human_readable_export_data import
 )
 from pyvcell._internal.api.vcell_client.models.i_size import ISize as ISize
 from pyvcell._internal.api.vcell_client.models.identity import Identity as Identity
+from pyvcell._internal.api.vcell_client.models.job_state import JobState as JobState
 from pyvcell._internal.api.vcell_client.models.math_model_child_summary import (
     MathModelChildSummary as MathModelChildSummary,
 )
@@ -217,14 +235,18 @@ from pyvcell._internal.api.vcell_client.models.mathmodel_ref import MathmodelRef
 from pyvcell._internal.api.vcell_client.models.model_type import ModelType as ModelType
 from pyvcell._internal.api.vcell_client.models.n5_export_request import N5ExportRequest as N5ExportRequest
 from pyvcell._internal.api.vcell_client.models.origin import Origin as Origin
+from pyvcell._internal.api.vcell_client.models.problem import Problem as Problem
 from pyvcell._internal.api.vcell_client.models.publication import Publication as Publication
 from pyvcell._internal.api.vcell_client.models.publication_info import PublicationInfo as PublicationInfo
+from pyvcell._internal.api.vcell_client.models.run_request_kind import RunRequestKind as RunRequestKind
+from pyvcell._internal.api.vcell_client.models.run_request_state import RunRequestState as RunRequestState
 from pyvcell._internal.api.vcell_client.models.specialclaim import SPECIALCLAIM as SPECIALCLAIM
 from pyvcell._internal.api.vcell_client.models.sampled_curve import SampledCurve as SampledCurve
 from pyvcell._internal.api.vcell_client.models.scheduler_status import SchedulerStatus as SchedulerStatus
 from pyvcell._internal.api.vcell_client.models.simulation_execution_status_record import (
     SimulationExecutionStatusRecord as SimulationExecutionStatusRecord,
 )
+from pyvcell._internal.api.vcell_client.models.simulation_job import SimulationJob as SimulationJob
 from pyvcell._internal.api.vcell_client.models.simulation_job_status_record import (
     SimulationJobStatusRecord as SimulationJobStatusRecord,
 )
@@ -233,6 +255,12 @@ from pyvcell._internal.api.vcell_client.models.simulation_queue_entry_status_rec
     SimulationQueueEntryStatusRecord as SimulationQueueEntryStatusRecord,
 )
 from pyvcell._internal.api.vcell_client.models.simulation_queue_id import SimulationQueueID as SimulationQueueID
+from pyvcell._internal.api.vcell_client.models.simulation_run import SimulationRun as SimulationRun
+from pyvcell._internal.api.vcell_client.models.simulation_run_request import (
+    SimulationRunRequest as SimulationRunRequest,
+)
+from pyvcell._internal.api.vcell_client.models.simulation_run_status import SimulationRunStatus as SimulationRunStatus
+from pyvcell._internal.api.vcell_client.models.simulation_state import SimulationState as SimulationState
 from pyvcell._internal.api.vcell_client.models.simulation_status_persistent_record import (
     SimulationStatusPersistentRecord as SimulationStatusPersistentRecord,
 )

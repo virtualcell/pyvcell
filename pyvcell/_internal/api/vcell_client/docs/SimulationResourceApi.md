@@ -78,6 +78,7 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 | **200**     | OK                    | -                |
 | **401**     | Not Authenticated     | -                |
 | **403**     | Not Allowed           | -                |
+| **404**     | Not found             | -                |
 | **500**     | Data Access Exception | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -87,6 +88,8 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 > List[StatusMessage] start_simulation(sim_id)
 
 Start a simulation.
+
+Records a start request and returns an empty list; the scheduler starts the jobs within seconds. Until it does, the simulation status is START_REQUESTED. 409 when the run its status shows is active or a start is already pending (simulation-running; for a never-started child that shows its parent's runs, also a start pending on the parent), or when the parameter scan has more jobs than allowed (too-many-jobs).
 
 ### Example
 
@@ -143,12 +146,14 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 
 ### HTTP response details
 
-| Status code | Description           | Response headers |
-| ----------- | --------------------- | ---------------- |
-| **200**     | OK                    | -                |
-| **401**     | Not Authenticated     | -                |
-| **403**     | Not Allowed           | -                |
-| **500**     | Data Access Exception | -                |
+| Status code | Description                 | Response headers |
+| ----------- | --------------------------- | ---------------- |
+| **200**     | OK                          | -                |
+| **401**     | Not Authenticated           | -                |
+| **403**     | Not Allowed                 | -                |
+| **404**     | Not found                   | -                |
+| **409**     | Conflict with server state. | -                |
+| **500**     | Data Access Exception       | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -157,6 +162,8 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 > List[StatusMessage] stop_simulation(sim_id)
 
 Stop a simulation.
+
+Cancels a pending start and records a stop request for the latest run; returns an empty list. The scheduler stops the jobs within seconds. Until it does, the simulation status is STOP_REQUESTED.
 
 ### Example
 
@@ -218,6 +225,7 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 | **200**     | OK                    | -                |
 | **401**     | Not Authenticated     | -                |
 | **403**     | Not Allowed           | -                |
+| **404**     | Not found             | -                |
 | **500**     | Data Access Exception | -                |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

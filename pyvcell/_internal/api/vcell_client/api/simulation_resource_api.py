@@ -100,6 +100,7 @@ class SimulationResourceApi:
             "200": "SimulationStatusPersistentRecord",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -170,6 +171,7 @@ class SimulationResourceApi:
             "200": "SimulationStatusPersistentRecord",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -240,6 +242,7 @@ class SimulationResourceApi:
             "200": "SimulationStatusPersistentRecord",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -318,6 +321,7 @@ class SimulationResourceApi:
     ) -> List[StatusMessage]:
         """Start a simulation.
 
+        Records a start request and returns an empty list; the scheduler starts the jobs within seconds. Until it does, the simulation status is START_REQUESTED. 409 when the run its status shows is active or a start is already pending (simulation-running; for a never-started child that shows its parent's runs, also a start pending on the parent), or when the parameter scan has more jobs than allowed (too-many-jobs).
 
         :param sim_id: (required)
         :type sim_id: str
@@ -355,6 +359,8 @@ class SimulationResourceApi:
             "200": "List[StatusMessage]",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
+            "409": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -380,6 +386,7 @@ class SimulationResourceApi:
     ) -> ApiResponse[List[StatusMessage]]:
         """Start a simulation.
 
+        Records a start request and returns an empty list; the scheduler starts the jobs within seconds. Until it does, the simulation status is START_REQUESTED. 409 when the run its status shows is active or a start is already pending (simulation-running; for a never-started child that shows its parent's runs, also a start pending on the parent), or when the parameter scan has more jobs than allowed (too-many-jobs).
 
         :param sim_id: (required)
         :type sim_id: str
@@ -417,6 +424,8 @@ class SimulationResourceApi:
             "200": "List[StatusMessage]",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
+            "409": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -442,6 +451,7 @@ class SimulationResourceApi:
     ) -> RESTResponseType:
         """Start a simulation.
 
+        Records a start request and returns an empty list; the scheduler starts the jobs within seconds. Until it does, the simulation status is START_REQUESTED. 409 when the run its status shows is active or a start is already pending (simulation-running; for a never-started child that shows its parent's runs, also a start pending on the parent), or when the parameter scan has more jobs than allowed (too-many-jobs).
 
         :param sim_id: (required)
         :type sim_id: str
@@ -479,6 +489,8 @@ class SimulationResourceApi:
             "200": "List[StatusMessage]",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
+            "409": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -549,6 +561,7 @@ class SimulationResourceApi:
     ) -> List[StatusMessage]:
         """Stop a simulation.
 
+        Cancels a pending start and records a stop request for the latest run; returns an empty list. The scheduler stops the jobs within seconds. Until it does, the simulation status is STOP_REQUESTED.
 
         :param sim_id: (required)
         :type sim_id: str
@@ -586,6 +599,7 @@ class SimulationResourceApi:
             "200": "List[StatusMessage]",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -611,6 +625,7 @@ class SimulationResourceApi:
     ) -> ApiResponse[List[StatusMessage]]:
         """Stop a simulation.
 
+        Cancels a pending start and records a stop request for the latest run; returns an empty list. The scheduler stops the jobs within seconds. Until it does, the simulation status is STOP_REQUESTED.
 
         :param sim_id: (required)
         :type sim_id: str
@@ -648,6 +663,7 @@ class SimulationResourceApi:
             "200": "List[StatusMessage]",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)
@@ -673,6 +689,7 @@ class SimulationResourceApi:
     ) -> RESTResponseType:
         """Stop a simulation.
 
+        Cancels a pending start and records a stop request for the latest run; returns an empty list. The scheduler stops the jobs within seconds. Until it does, the simulation status is STOP_REQUESTED.
 
         :param sim_id: (required)
         :type sim_id: str
@@ -710,6 +727,7 @@ class SimulationResourceApi:
             "200": "List[StatusMessage]",
             "401": "VCellHTTPError",
             "403": "VCellHTTPError",
+            "404": "VCellHTTPError",
             "500": "VCellHTTPError",
         }
         response_data = self.api_client.call_api(*_param, _request_timeout=_request_timeout)

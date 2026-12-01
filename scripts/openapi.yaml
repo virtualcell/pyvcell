@@ -54,6 +54,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VCellHTTPError"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
         "500":
           description: Data Access Exception
           content:
@@ -68,6 +74,13 @@ paths:
       tags:
         - Simulation Resource
       summary: Start a simulation.
+      description:
+        "Records a start request and returns an empty list; the scheduler\
+        \ starts the jobs within seconds. Until it does, the simulation status is\
+        \ START_REQUESTED. 409 when the run its status shows is active or a start\
+        \ is already pending (simulation-running; for a never-started child that shows\
+        \ its parent's runs, also a start pending on the parent), or when the parameter\
+        \ scan has more jobs than allowed (too-many-jobs)."
       operationId: startSimulation
       parameters:
         - name: simID
@@ -96,6 +109,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/VCellHTTPError"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "409":
+          description: Conflict with server state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
         "500":
           description: Data Access Exception
           content:
@@ -110,6 +135,10 @@ paths:
       tags:
         - Simulation Resource
       summary: Stop a simulation.
+      description:
+        "Cancels a pending start and records a stop request for the latest\
+        \ run; returns an empty list. The scheduler stops the jobs within seconds.\
+        \ Until it does, the simulation status is STOP_REQUESTED."
       operationId: stopSimulation
       parameters:
         - name: simID
@@ -134,6 +163,12 @@ paths:
                 $ref: "#/components/schemas/VCellHTTPError"
         "403":
           description: Not Allowed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VCellHTTPError"
+        "404":
+          description: Not found
           content:
             application/json:
               schema:
@@ -2099,6 +2134,471 @@ paths:
       security:
         - openId:
             - user
+  /api/v2/capabilities:
+    get:
+      tags:
+        - Server
+      summary: Get the server's capabilities
+      description:
+        "Returns this server's VCell version, the API areas it serves (core\
+        \ today) and the feature groups it offers, each a set of /api/v2 endpoints\
+        \ a client switches to together (users.preferences today). Read it once per\
+        \ session: use /api/v2 for a feature group only if it is listed, and the older\
+        \ path otherwise, or when this endpoint answers 404 (an older server). Both\
+        \ lists only grow; ignore identifiers you do not know. Public: no sign-in\
+        \ is needed and the answer is the same for every caller. A token that is sent\
+        \ but invalid or expired gets 401 (not-authenticated)."
+      operationId: getCapabilities
+      responses:
+        "200":
+          description: What this server serves.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Capabilities"
+        "401":
+          description:
+            "Problem not-authenticated: a token was sent but is invalid\
+            \ or expired."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+  /api/v2/simulations/{simulationId}/run-requests/{requestId}:
+    get:
+      tags:
+        - Simulations
+      summary: Get a run request
+      description:
+        "Returns a start or stop request of the simulation and where it\
+        \ stands: 'pending' until the scheduler carries it out (within a few seconds),\
+        \ then 'accepted' (a start carries the run it created), 'rejected' (with a\
+        \ problem: simulation-running, too-many-jobs, wrong-site, not-found or internal-error),\
+        \ or 'cancelled' (a start that a stop overtook while it was pending). Decided\
+        \ requests are kept for about a day. The simulation's owner and administrators\
+        \ may read it; another user who can read the simulation's results (through\
+        \ a public or group-shared document) gets 403 (forbidden), and a caller who\
+        \ cannot see it 404 (not-found). Requires a signed-in user with a linked VCell\
+        \ account: anonymous callers get 401 (not-authenticated), a login with no\
+        \ linked VCell account 403 (account-not-linked)."
+      operationId: getSimulationRunRequest
+      parameters:
+        - name: simulationId
+          in: path
+          description: The simulation.
+          required: true
+          schema:
+            type: string
+            example: "301234567"
+        - name: requestId
+          in: path
+          description: "The request, from a start's answer."
+          required: true
+          schema:
+            type: string
+            example: "401234567"
+      responses:
+        "200":
+          description: The request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRunRequest"
+        "400":
+          description:
+            "Problem validation-failed: an id is not a number (errors[]\
+            \ code invalid-id)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: "Problem not-authenticated: no valid sign-in."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem account-not-linked: the login has no linked VCell\
+            \ account; or forbidden: a user who can read the simulation's results\
+            \ but is neither its owner nor an administrator, or a login linked to\
+            \ more than one VCell account."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description:
+            "Problem not-found: no such request of this simulation, or\
+            \ not one the caller can see."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
+  /api/v2/simulations/{simulationId}/run-status:
+    get:
+      tags:
+        - Simulations
+      summary: Get a simulation's run status
+      description:
+        "Returns the state of the simulation's latest run, aggregated over\
+        \ its jobs, with that run (latestRun), or 'never-ran' when it has none. latestRun.stopRequested\
+        \ is true while a stop of it is pending. A start that is still pending is\
+        \ not shown here (it has no run yet): after starting a run, read its request\
+        \ (getSimulationRunRequest) for the run's id and wait for that run, so an\
+        \ earlier run's 'completed' is never taken for the new one's. Compute host\
+        \ and batch job id are filled only for the simulation's owner and administrators.\
+        \ Readable by whoever can read the simulation's results: its owner, administrators,\
+        \ members of a group a document linking it is shared with, and anyone, without\
+        \ signing in, when a document version linking it is public. A login with no\
+        \ linked VCell account is treated as anonymous. Anyone else gets 404 (not-found),\
+        \ as for a simulation that does not exist. A token that is sent but invalid\
+        \ or expired gets 401 (not-authenticated)."
+      operationId: getSimulationRunStatus
+      parameters:
+        - name: simulationId
+          in: path
+          description: The simulation.
+          required: true
+          schema:
+            type: string
+            example: "301234567"
+      responses:
+        "200":
+          description: The simulation's run status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRunStatus"
+        "400":
+          description:
+            "Problem validation-failed: the simulation id is not a number\
+            \ (errors[] code invalid-id)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description:
+            "Problem not-authenticated: a token was sent but is invalid\
+            \ or expired."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem forbidden: a token was sent for a login linked to\
+            \ more than one VCell account. (A login with no linked account reads as\
+            \ anonymous.)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description:
+            "Problem not-found: no such simulation, or not one the caller\
+            \ can read."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
+        - {}
+  /api/v2/simulations/{simulationId}/runs:
+    post:
+      tags:
+        - Simulations
+      summary: Start a run of a simulation
+      description:
+        "Asks the server to start a new run of the simulation: one job\
+        \ per point of its parameter scan, counted by the server from the stored simulation.\
+        \ The scheduler carries the request out within a few seconds; the answer is\
+        \ the pending request, and the Location header names it. Read it (getSimulationRunRequest)\
+        \ until it is 'accepted' (with the new run's runId), 'rejected' (with a problem\
+        \ saying why) or 'cancelled' (a stop overtook it). Refused at once with 409\
+        \ simulation-running while the latest run its status shows is active or a\
+        \ start of it is already pending (for a simulation whose runs are another's,\
+        \ dataSimulationId in its status: also while a start is pending on that one;\
+        \ the start is still recorded on the simulation named), and with 409 too-many-jobs\
+        \ when its scan has more jobs than a non-administrator may run. Do not repeat\
+        \ a start after a lost response: read the simulation's requests and runs instead.\
+        \ Only the simulation's owner may start it; an administrator who is not the\
+        \ owner, or another user who can read the simulation's results (through a\
+        \ public or group-shared document), gets 403 (forbidden), and a caller who\
+        \ cannot see it 404 (not-found). Requires a signed-in user with a linked VCell\
+        \ account: anonymous callers get 401 (not-authenticated), a login with no\
+        \ linked VCell account 403 (account-not-linked)."
+      operationId: startSimulationRun
+      parameters:
+        - name: simulationId
+          in: path
+          description: The simulation.
+          required: true
+          schema:
+            type: string
+            example: "301234567"
+      responses:
+        "202":
+          description: "The start request, pending."
+          headers:
+            Location:
+              description: "The request's path, to read it until it is decided."
+              style: simple
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRunRequest"
+        "400":
+          description:
+            "Problem validation-failed: the simulation id is not a number\
+            \ (errors[] code invalid-id)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: "Problem not-authenticated: no valid sign-in."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem account-not-linked: the login has no linked VCell\
+            \ account; or forbidden: an administrator who is not the owner, or another\
+            \ user who can read the simulation's results, or a login linked to more\
+            \ than one VCell account."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description:
+            "Problem not-found: no such simulation, or not one the caller\
+            \ can see."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description:
+            "Problem simulation-running (the simulation's latest run, or\
+            \ the run its status shows, is active, or a start is pending) or too-many-jobs\
+            \ (the scan is over the per-scan limit)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
+  /api/v2/simulations/{simulationId}/runs/{runId}:
+    get:
+      tags:
+        - Simulations
+      summary: Get a run of a simulation
+      description:
+        "Returns one run of the simulation: its state, aggregated over\
+        \ its jobs, and each job (one per point of the parameter scan) with its state,\
+        \ message, progress and times. stopRequested is true while a stop of the run\
+        \ is pending. A run's id is job 0's run, and every job reports it; each job's\
+        \ taskId is its own. Compute host and batch job id are filled only for the\
+        \ simulation's owner and administrators. Readable by whoever can read the\
+        \ simulation's results: its owner, administrators, members of a group a document\
+        \ linking it is shared with, and anyone, without signing in, when a document\
+        \ version linking it is public. A login with no linked VCell account is treated\
+        \ as anonymous. Anyone else gets 404 (not-found), as for a simulation that\
+        \ does not exist. A token that is sent but invalid or expired gets 401 (not-authenticated)."
+      operationId: getSimulationRun
+      parameters:
+        - name: simulationId
+          in: path
+          description: The simulation.
+          required: true
+          schema:
+            type: string
+            example: "301234567"
+        - name: runId
+          in: path
+          description: "The run: a SimulationRun's runId, or an accepted start request's."
+          required: true
+          schema:
+            type: string
+            example: "3"
+      responses:
+        "200":
+          description: The run.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRun"
+        "400":
+          description:
+            "Problem validation-failed: an id is not a number (errors[]\
+            \ code invalid-id)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description:
+            "Problem not-authenticated: a token was sent but is invalid\
+            \ or expired."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem forbidden: a token was sent for a login linked to\
+            \ more than one VCell account. (A login with no linked account reads as\
+            \ anonymous.)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description:
+            "Problem not-found: no such simulation or run, or not one the\
+            \ caller can read."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
+        - {}
+  /api/v2/simulations/{simulationId}/runs/{runId}/stop:
+    post:
+      tags:
+        - Simulations
+      summary: Stop a run of a simulation
+      description:
+        "Asks the server to stop the run: its jobs are stopped and their\
+        \ batch jobs killed by the scheduler within a few seconds. The run, its partial\
+        \ results and its history are kept. Answers 202 with the run while it is still\
+        \ active (stopRequested is true), and 200 with the run if it had already ended;\
+        \ repeating a stop is harmless. A start of the simulation that is still pending\
+        \ is cancelled (its request reads 'cancelled'). A stop of the latest run also\
+        \ asks the scheduler to clear any stray solver processes of the simulation,\
+        \ even when the run has ended. A run that belongs to another VCell site is\
+        \ refused with 409 wrong-site. The simulation's owner and administrators may\
+        \ stop a run; another user who can read the simulation's results (through\
+        \ a public or group-shared document) gets 403 (forbidden), and a caller who\
+        \ cannot see it 404 (not-found). Requires a signed-in user with a linked VCell\
+        \ account: anonymous callers get 401 (not-authenticated), a login with no\
+        \ linked VCell account 403 (account-not-linked)."
+      operationId: stopSimulationRun
+      parameters:
+        - name: simulationId
+          in: path
+          description: The simulation.
+          required: true
+          schema:
+            type: string
+            example: "301234567"
+        - name: runId
+          in: path
+          description: "The run: a SimulationRun's runId, or an accepted start request's."
+          required: true
+          schema:
+            type: string
+            example: "3"
+      responses:
+        "200":
+          description: The run had already ended; nothing more to stop.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRun"
+        "202":
+          description: "The run, with its stop requested."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationRun"
+        "400":
+          description:
+            "Problem validation-failed: an id is not a number (errors[]\
+            \ code invalid-id)."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "401":
+          description: "Problem not-authenticated: no valid sign-in."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "403":
+          description:
+            "Problem account-not-linked: the login has no linked VCell\
+            \ account; or forbidden: a user who can read the simulation's results\
+            \ but is neither its owner nor an administrator, or a login linked to\
+            \ more than one VCell account."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          description:
+            "Problem not-found: no such simulation or run, or not one the\
+            \ caller can see."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "409":
+          description: "Problem wrong-site: the run belongs to another VCell site."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "500":
+          description: "Problem internal-error: unexpected server error."
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+      security:
+        - openId: []
 components:
   schemas:
     AccesTokenRepresentationRecord:
@@ -2300,6 +2800,46 @@ components:
         versionFlag:
           format: int32
           type: integer
+    Capabilities:
+      description:
+        "What this server serves: its VCell version, the API areas it serves,\
+        \ and the feature groups it offers. Clients read it once per session to decide\
+        \ whether to use /api/v2 or an older path. Both lists only grow; ignore identifiers\
+        \ you do not know."
+      required:
+        - serverVersion
+        - areas
+        - featureGroups
+      type: object
+      properties:
+        serverVersion:
+          description:
+            "VCell software version of this server, as configured on it\
+            \ (the string /api/v0/swversion returns). Null if the server has no version\
+            \ configured."
+          type: string
+          example: Rel_Version_8.3.5_build_02
+          nullable: true
+        areas:
+          description:
+            "API areas this server serves (migration plan D-22), sorted:\
+            \ core (/api/v2/...) and, later, data (/api/v2/data/...). Paths of an\
+            \ area not listed are not served here."
+          type: array
+          items:
+            type: string
+          example:
+            - core
+        featureGroups:
+          description:
+            "Feature groups this server offers, sorted. Each names a set\
+            \ of /api/v2 endpoints that a client switches to together, such as users.preferences\
+            \ (GET and PUT /api/v2/users/me/preferences)."
+          type: array
+          items:
+            type: string
+          example:
+            - users.preferences
     CompositeCurve:
       required:
         - type
@@ -2668,6 +3208,31 @@ components:
           items:
             format: double
             type: number
+    FieldError:
+      description: One invalid field of a request that failed validation.
+      required:
+        - field
+        - code
+      type: object
+      properties:
+        field:
+          description:
+            "Path of the field in the request body, for example 'preferences[2].value',\
+            \ or the name of a path or query parameter, for example 'simulationId'\
+            \ or 'limit'."
+          type: string
+          example: "preferences[2].value"
+        code:
+          description:
+            "Stable machine-readable reason: 'required', 'too-long', 'duplicate',\
+            \ 'invalid-id' (a path id not of the id's form), 'invalid-value', 'out-of-range'\
+            \ or 'invalid-cursor'. Clients branch on this, not on the message; more\
+            \ codes may be added."
+          type: string
+          example: too-long
+        message:
+          description: "Human-readable explanation, safe to show to a user."
+          type: string
     FunctionCategory:
       enum:
         - PREDEFINED
@@ -2869,6 +3434,19 @@ components:
       format: date-time
       type: string
       example: 2022-03-10T16:15:50Z
+    JobState:
+      description:
+        The state of one simulation job. A client must accept values it
+        does not know.
+      enum:
+        - waiting
+        - queued
+        - dispatched
+        - running
+        - completed
+        - stopped
+        - failed
+      type: string
     KeyValue:
       type: string
     MathModelChildSummary:
@@ -2948,6 +3526,10 @@ components:
           $ref: "#/components/schemas/ExportableDataType"
         datasetName:
           type: string
+    OffsetDateTime:
+      format: date-time
+      type: string
+      example: 2022-03-10T12:15:50-04:00
     Origin:
       type: object
       properties:
@@ -2966,6 +3548,52 @@ components:
           type: number
           xml:
             attribute: true
+    Problem:
+      description:
+        "RFC 9457 problem details: the body of every /api/v2 error, sent\
+        \ as application/problem+json. Clients branch on 'type'. Problem types (under\
+        \ /api/problems/): bad-request (400), validation-failed (400), not-authenticated\
+        \ (401), account-not-linked (403), forbidden (403), not-found (404), simulation-running\
+        \ (409), too-many-jobs (409), wrong-site (409), cursor-expired (410), request-too-large\
+        \ (413), internal-error (500), service-unavailable (503)."
+      required:
+        - type
+        - title
+        - status
+      type: object
+      properties:
+        type:
+          description:
+            "The machine-readable problem type: a relative URI /api/problems/<slug>,\
+            \ stable once published, or 'about:blank' for a plain HTTP status."
+          type: string
+          example: /api/problems/not-authenticated
+        title:
+          description: Fixed human-readable label of the problem type.
+          type: string
+          example: Authentication required
+        status:
+          format: int32
+          description: "The HTTP status code, repeated."
+          type: integer
+          example: 401
+        detail:
+          description: "Explanation for this occurrence, safe to show to a user."
+          type: string
+        instance:
+          description: The request path.
+          type: string
+          example: /api/v2/users/me/preferences
+        requestId:
+          description:
+            "The request id (also in the X-Request-Id header), to quote\
+            \ in a support request."
+          type: string
+        errors:
+          description: "For a failed validation: one entry per invalid field."
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
     Publication:
       type: object
       properties:
@@ -3035,6 +3663,30 @@ components:
         theHashCode:
           format: int32
           type: integer
+    RunRequestKind:
+      description:
+        "What a run request asks for: start a new run, or stop a run; 'unknown'\
+        \ for a request of a kind this server version does not know. A client must\
+        \ accept values it does not know."
+      enum:
+        - start
+        - stop
+        - unknown
+      type: string
+    RunRequestState:
+      description:
+        "Where a run request stands: 'pending' until the server carries\
+        \ it out (within a few seconds); then 'accepted', 'rejected' (with a problem\
+        \ saying why) or, for a start that a stop overtook while it was pending, 'cancelled';\
+        \ 'unknown' for a stored state this server version does not know. A client\
+        \ must accept values it does not know."
+      enum:
+        - pending
+        - accepted
+        - rejected
+        - cancelled
+        - unknown
+      type: string
     SPECIAL_CLAIM:
       enum:
         - admins
@@ -3092,6 +3744,104 @@ components:
           type: boolean
         fieldHtcJobID:
           $ref: "#/components/schemas/HtcJobID"
+    SimulationJob:
+      description:
+        "One job of a simulation run: one point of its parameter scan.\
+        \ A run has one job per scan point; the trials of a stochastic solver run\
+        \ inside a job and are not listed."
+      required:
+        - simulationId
+        - runId
+        - jobIndex
+        - taskId
+        - state
+        - hasData
+      type: object
+      properties:
+        simulationId:
+          description: The simulation.
+          type: string
+          example: "301234567"
+        runId:
+          description: "The run this job belongs to, unique within the simulation."
+          type: string
+          example: "3"
+        jobIndex:
+          format: int32
+          description: "The job's index in the run, from 0: its scan point."
+          type: integer
+          example: 0
+        taskId:
+          description: "The job's task id: the run, plus a server retry counter."
+          type: string
+          example: "48"
+        state:
+          description: The job's state.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/JobState"
+        message:
+          description: "The job's latest status message, safe to show to a user."
+          type: string
+          example: running...
+        phase:
+          description:
+            "The phase a running solver names ('meshing', 'solving'), when\
+            \ it names one; otherwise null."
+          type: string
+          example: solving
+        progress:
+          format: double
+          description:
+            "Progress of a running job, from 0 to 1; null when not known\
+            \ or not running."
+          type: number
+          example: 0.37
+        estimatedDurationSeconds:
+          format: int32
+          description:
+            "The job's estimated total duration in seconds (not the time\
+            \ remaining), from solvers that estimate it; null when not known."
+          type: integer
+          example: 86400
+        submittedAt:
+          description: When the run was requested.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+        startedAt:
+          description: When the job started; null before it starts.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+        updatedAt:
+          description: When the job's status last changed; null before it is dispatched.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+        endedAt:
+          description: When the job ended; null while it is active.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+        hasData:
+          description: True once the job has written results that can be read.
+          type: boolean
+        site:
+          description: The VCell site that runs the job.
+          type: string
+          example: REL
+        computeHost:
+          description:
+            The compute host. Filled only for the simulation's owner and
+            administrators; null for everyone else.
+          type: string
+        batchJobId:
+          description:
+            The batch scheduler's job id. Filled only for the simulation's
+            owner and administrators; null for everyone else.
+          type: string
+          example: SLURM:1234567
     SimulationJobStatusRecord:
       type: object
       properties:
@@ -3143,6 +3893,200 @@ components:
         - QUEUE_ID_WAITING
         - QUEUE_ID_SIMULATIONJOB
         - QUEUE_ID_NULL
+      type: string
+    SimulationRun:
+      description:
+        "One run of a simulation: the jobs one start created, one per point\
+        \ of its parameter scan."
+      required:
+        - simulationId
+        - dataSimulationId
+        - runId
+        - ownerId
+        - ownerName
+        - state
+        - jobCount
+        - stopRequested
+        - hasData
+        - jobs
+      type: object
+      properties:
+        simulationId:
+          description:
+            "The simulation, as the request names it or the document links\
+            \ it."
+          type: string
+          example: "301234567"
+        dataSimulationId:
+          description:
+            "The simulation that holds the runs and results: the named\
+            \ simulation, or, while the named simulation has never been started, the\
+            \ parent it was saved as equivalent to (its parentSimRef) when both have\
+            \ the same owner. Read the results with this id."
+          type: string
+          example: "301234500"
+        runId:
+          description: "The run, unique within the simulation."
+          type: string
+          example: "3"
+        ownerId:
+          description: "The simulation's owner, who started the run."
+          type: string
+          example: "4567"
+        ownerName:
+          description: The owner's user name.
+          type: string
+          example: jdoe
+        state:
+          description: "The run's state, aggregated over its jobs."
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/SimulationState"
+        jobCount:
+          format: int32
+          description: How many jobs the run has (its scan count).
+          type: integer
+          example: 1
+        stopRequested:
+          description:
+            True while a stop of this run has been requested and not yet
+            carried out.
+          type: boolean
+        submittedAt:
+          description: When the run was requested.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+        hasData:
+          description: True once any job has written results that can be read.
+          type: boolean
+        jobs:
+          description: "The run's jobs, by job index."
+          type: array
+          items:
+            $ref: "#/components/schemas/SimulationJob"
+    SimulationRunRequest:
+      description:
+        A request to start or stop a simulation run. The server carries
+        it out within a few seconds; read it again until it is no longer 'pending'.
+      required:
+        - requestId
+        - simulationId
+        - dataSimulationId
+        - kind
+        - state
+      type: object
+      properties:
+        requestId:
+          description: The request.
+          type: string
+          example: "401234567"
+        simulationId:
+          description: The simulation named in the request.
+          type: string
+          example: "301234567"
+        dataSimulationId:
+          description:
+            "The simulation the request was recorded on, which holds the\
+            \ runs: the named simulation (always, for a start), or the parent it was\
+            \ saved as equivalent to (its parentSimRef) when both have the same owner\
+            \ and the named simulation has never been started."
+          type: string
+          example: "301234500"
+        kind:
+          description: Start or stop.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/RunRequestKind"
+        state:
+          description: Where the request stands.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/RunRequestState"
+        runId:
+          description:
+            "For an accepted start, the run it created; for a stop, the\
+            \ run to stop. Otherwise null."
+          type: string
+          example: "3"
+        problem:
+          description:
+            "Why the request was rejected ('simulation-running', 'too-many-jobs',\
+            \ 'wrong-site', 'not-found', ...); null unless the state is 'rejected'."
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/Problem"
+        requestedAt:
+          description: When the request was recorded.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+        processedAt:
+          description: When the server carried it out; null while it is pending.
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/OffsetDateTime"
+    SimulationRunStatus:
+      description:
+        "The run status of one simulation: the state of its latest run,\
+        \ or 'never-ran'."
+      required:
+        - simulationId
+        - dataSimulationId
+        - state
+        - hasData
+      type: object
+      properties:
+        simulationId:
+          description:
+            "The simulation, as the request names it or the document links\
+            \ it."
+          type: string
+          example: "301234567"
+        dataSimulationId:
+          description:
+            "The simulation that holds the runs and results: the named\
+            \ simulation, or, while the named simulation has never been started, the\
+            \ parent it was saved as equivalent to (its parentSimRef) when both have\
+            \ the same owner. Read the results with this id."
+          type: string
+          example: "301234500"
+        state:
+          description: "The latest run's state, or 'never-ran'."
+          type: string
+          allOf:
+            - $ref: "#/components/schemas/SimulationState"
+        detail:
+          description:
+            "The status message of the job that decided the state, safe\
+            \ to show to a user; null when the simulation never ran."
+          type: string
+          example: completed
+        hasData:
+          description: True once the latest run has results that can be read.
+          type: boolean
+        latestRun:
+          description: The latest run; null when the simulation never ran.
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/SimulationRun"
+    SimulationState:
+      description:
+        "The state of a simulation's latest run, aggregated over its jobs:\
+        \ 'never-ran' when there is no run; otherwise the highest job state in the\
+        \ order dispatched < waiting < queued < running < completed < failed < stopped,\
+        \ except that an end state (completed, failed, stopped) counts as 'running'\
+        \ while another job is still active. A client must accept values it does not\
+        \ know."
+      enum:
+        - never-ran
+        - waiting
+        - queued
+        - dispatched
+        - running
+        - completed
+        - stopped
+        - failed
       type: string
     SimulationStatusPersistentRecord:
       type: object

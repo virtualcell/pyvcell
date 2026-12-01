@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 import pyvcell.vcml.vcml_remote as remote
+from pyvcell.vcml.run_control import RUN_CONTROL_ENV
 
 
 def test_save_and_start_saves_the_run_simulation_as_independent(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -27,6 +28,7 @@ def test_save_and_start_saves_the_run_simulation_as_independent(monkeypatch: pyt
             calls["start"] = sim_id
 
     saved_sim = SimpleNamespace(name="Simulation0", version=SimpleNamespace(key="123"))
+    monkeypatch.setenv(RUN_CONTROL_ENV, "v1")
     monkeypatch.setattr(remote, "BioModelResourceApi", FakeBioModelApi)
     monkeypatch.setattr(remote, "SimulationResourceApi", FakeSimulationApi)
     monkeypatch.setattr(remote, "_resolve_api_client", lambda api_client: object())

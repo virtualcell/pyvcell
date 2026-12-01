@@ -98,6 +98,16 @@ job.wait()
 store = job.export()
 ```
 
+To stop a running simulation:
+
+```python
+job.stop()
+```
+
+Starting a simulation that is already running, or whose start is already pending, raises `vc.SimulationRunningError`; a start the server rejects (for example, a parameter scan with too many jobs) raises `vc.RunRejectedError`. Both carry the server's reason in `error.problem`.
+
+On a VCell server that offers the `/api/v2` run endpoints, a start returns a request that the server accepts within a few seconds, naming the new run (`job.run_id`); `wait()`, `status` and `stop()` then follow that run, never an earlier one. pyvcell asks the server once per session whether it offers them, and otherwise uses the older v1 calls. Set the environment variable `PYVCELL_RUN_CONTROL` to `v2` or `v1` to choose explicitly (default `auto`).
+
 The simulation lifecycle follows these states:
 
 `NEVER_RAN` → `START_REQUESTED` → `DISPATCHED` → `QUEUED` → `RUNNING` → `COMPLETED`
@@ -150,6 +160,8 @@ print(saved_biomodel.version.key)
 | -------------------- | -------------------------- | -------------------------- |
 | `job.status`         | Poll current status        | `Status`                   |
 | `job.wait()`         | Block until terminal state | `None` (raises on failure) |
+| `job.stop()`         | Ask the server to stop     | `None`                     |
+| `job.run_id`         | The run this job started   | `str` or `None`            |
 | `job.export()`       | Export results as N5       | `TensorStore`              |
 | `job.result()`       | `wait()` then `export()`   | `TensorStore`              |
 
