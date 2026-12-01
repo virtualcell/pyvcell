@@ -118,6 +118,25 @@ def _find_simulation(biomodel: Biomodel, sim_name: str) -> tuple[Application, Si
     raise ValueError(f"Simulation '{sim_name}' not found in biomodel '{biomodel.name}'")
 
 
+def _without_parent_link(biomodel: Biomodel, sim_name: str) -> Biomodel:
+    """The biomodel to save for a run of ``sim_name``: a copy in which that simulation has no version if it has a
+    parent link (``parent_sim_ref``), else ``biomodel`` itself.
+
+    A simulation with a parent link shows the results of an earlier, mathematically equivalent edition. The server
+    keeps the link for a simulation that it does not re-save (one that is unchanged and keeps its key), even when it
+    is listed in ``sims_requiring_updates``, so a run would be recorded apart from the results that the desktop
+    shows. Before a run the VCell desktop clears the version of such a simulation (``ClientRequestManager``), so the
+    server saves it as a new edition with no parent; this does the same.
+    """
+    _app, sim = _find_simulation(biomodel, sim_name)
+    if sim.version is None or sim.version.parent_sim_ref is None:
+        return biomodel
+    biomodel_copy = biomodel.model_copy(deep=True)
+    _app_copy, sim_copy = _find_simulation(biomodel_copy, sim_name)
+    sim_copy.version = None
+    return biomodel_copy
+
+
 def _find_app_for_simulation(biomodel: Biomodel, simulation: Simulation) -> Application:
     """Find the application that contains a simulation."""
     for app in biomodel.applications:
@@ -180,6 +199,10 @@ def save_and_start(
 ) -> tuple[Biomodel, Simulation]:
     """Save a biomodel to the VCell server and start a simulation.
 
+    If the simulation to start shows an earlier edition's results (its version has a ``parent_sim_ref``), it is
+    saved without its version, as a new edition of its own, as the VCell desktop does before a run. That is done on
+    a copy: ``biomodel`` itself is not changed.
+
     Args:
         biomodel: The biomodel to save.
         simulation: Simulation object or name string identifying the simulation to start.
@@ -194,7 +217,7 @@ def save_and_start(
     sim_name = simulation if isinstance(simulation, str) else simulation.name
 
     # Serialize and save
-    vcml_str = to_vcml_str(biomodel)
+    vcml_str = to_vcml_str(_without_parent_link(biomodel, sim_name))
     if on_progress:
         on_progress("Saving biomodel to server...")
 
