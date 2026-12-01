@@ -23,6 +23,7 @@ from pyvcell._internal.api.vcell_client.models.bio_model import BioModel
 from pyvcell._internal.api.vcell_client.models.bio_model_child_summary import BioModelChildSummary
 from pyvcell._internal.api.vcell_client.models.bio_model_summary import BioModelSummary
 from pyvcell._internal.api.vcell_client.models.biomodel_ref import BiomodelRef
+from pyvcell._internal.api.vcell_client.models.capabilities import Capabilities
 from pyvcell._internal.api.vcell_client.models.composite_curve import CompositeCurve
 from pyvcell._internal.api.vcell_client.models.control_point_curve import ControlPointCurve
 from pyvcell._internal.api.vcell_client.models.coordinate import Coordinate
@@ -40,6 +41,7 @@ from pyvcell._internal.api.vcell_client.models.field_data import FieldData
 from pyvcell._internal.api.vcell_client.models.field_data_reference import FieldDataReference
 from pyvcell._internal.api.vcell_client.models.field_data_saved_results import FieldDataSavedResults
 from pyvcell._internal.api.vcell_client.models.field_data_shape import FieldDataShape
+from pyvcell._internal.api.vcell_client.models.field_error import FieldError
 from pyvcell._internal.api.vcell_client.models.function_category import FunctionCategory
 from pyvcell._internal.api.vcell_client.models.gif_image import GIFImage
 from pyvcell._internal.api.vcell_client.models.geometry_mode import GeometryMode
@@ -54,6 +56,7 @@ from pyvcell._internal.api.vcell_client.models.htc_job_id import HtcJobID
 from pyvcell._internal.api.vcell_client.models.human_readable_export_data import HumanReadableExportData
 from pyvcell._internal.api.vcell_client.models.i_size import ISize
 from pyvcell._internal.api.vcell_client.models.identity import Identity
+from pyvcell._internal.api.vcell_client.models.job_state import JobState
 from pyvcell._internal.api.vcell_client.models.math_model_child_summary import MathModelChildSummary
 from pyvcell._internal.api.vcell_client.models.math_model_summary import MathModelSummary
 from pyvcell._internal.api.vcell_client.models.math_type import MathType
@@ -61,18 +64,26 @@ from pyvcell._internal.api.vcell_client.models.mathmodel_ref import MathmodelRef
 from pyvcell._internal.api.vcell_client.models.model_type import ModelType
 from pyvcell._internal.api.vcell_client.models.n5_export_request import N5ExportRequest
 from pyvcell._internal.api.vcell_client.models.origin import Origin
+from pyvcell._internal.api.vcell_client.models.problem import Problem
 from pyvcell._internal.api.vcell_client.models.publication import Publication
 from pyvcell._internal.api.vcell_client.models.publication_info import PublicationInfo
+from pyvcell._internal.api.vcell_client.models.run_request_kind import RunRequestKind
+from pyvcell._internal.api.vcell_client.models.run_request_state import RunRequestState
 from pyvcell._internal.api.vcell_client.models.specialclaim import SPECIALCLAIM
 from pyvcell._internal.api.vcell_client.models.sampled_curve import SampledCurve
 from pyvcell._internal.api.vcell_client.models.scheduler_status import SchedulerStatus
 from pyvcell._internal.api.vcell_client.models.simulation_execution_status_record import SimulationExecutionStatusRecord
+from pyvcell._internal.api.vcell_client.models.simulation_job import SimulationJob
 from pyvcell._internal.api.vcell_client.models.simulation_job_status_record import SimulationJobStatusRecord
 from pyvcell._internal.api.vcell_client.models.simulation_message import SimulationMessage
 from pyvcell._internal.api.vcell_client.models.simulation_queue_entry_status_record import (
     SimulationQueueEntryStatusRecord,
 )
 from pyvcell._internal.api.vcell_client.models.simulation_queue_id import SimulationQueueID
+from pyvcell._internal.api.vcell_client.models.simulation_run import SimulationRun
+from pyvcell._internal.api.vcell_client.models.simulation_run_request import SimulationRunRequest
+from pyvcell._internal.api.vcell_client.models.simulation_run_status import SimulationRunStatus
+from pyvcell._internal.api.vcell_client.models.simulation_state import SimulationState
 from pyvcell._internal.api.vcell_client.models.simulation_status_persistent_record import (
     SimulationStatusPersistentRecord,
 )
