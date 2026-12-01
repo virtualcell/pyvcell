@@ -199,7 +199,12 @@ def save_and_start(
         on_progress("Saving biomodel to server...")
 
     bm_api = BioModelResourceApi(api_client)
-    saved_vcml = bm_api.save_bio_model(body=vcml_str, new_name=model_name or biomodel.name)
+    # Save the simulation to be run as independent, as the VCell desktop does before a run: otherwise the server
+    # may link an unchanged simulation to an earlier "equivalent" edition (parentSimRef), and this run would then
+    # be recorded apart from the results that the desktop and the server's status reads look at.
+    saved_vcml = bm_api.save_bio_model(
+        body=vcml_str, new_name=model_name or biomodel.name, sims_requiring_updates=[sim_name]
+    )
 
     # Parse saved model to get version keys
     saved_biomodel = load_vcml_str(saved_vcml)
