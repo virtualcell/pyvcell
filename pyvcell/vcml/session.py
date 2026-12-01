@@ -4,7 +4,6 @@ from collections.abc import Callable
 
 from tensorstore._tensorstore import TensorStore  # type: ignore[import-not-found]
 
-from pyvcell._internal.api.vcell_client.api.simulation_resource_api import SimulationResourceApi
 from pyvcell._internal.api.vcell_client.api_client import ApiClient
 from pyvcell._internal.api.vcell_client.models.status import Status
 from pyvcell.vcml.models import Biomodel, Simulation
@@ -49,19 +48,39 @@ class SimulationJob:
 
     @property
     def status(self) -> Status:
-        """Poll the server once and return the current simulation status."""
-        if self._saved_biomodel.version is None or self._saved_biomodel.version.key is None:
-            raise ValueError("biomodel is missing a version key")
-        if self._saved_simulation.version is None or self._saved_simulation.version.key is None:
-            raise ValueError("simulation is missing a version key")
+        """Poll the server once and return the current simulation status.
 
-        sim_api = SimulationResourceApi(self._api_client)
-        record = sim_api.get_simulation_status(
-            sim_id=self._saved_simulation.version.key,
-            bio_model_id=self._saved_biomodel.version.key,
+        On a server with ``/api/v2`` run control, this is the status of the run this job started
+        (``START_REQUESTED`` until the server accepts the start).
+        """
+        from pyvcell.vcml.vcml_remote import simulation_status
+
+        return simulation_status(self._saved_biomodel, self._saved_simulation, api_client=self._api_client)
+
+    @property
+    def run_id(self) -> str | None:
+        """The id of the run this job started, once the server has accepted the start (``/api/v2`` only).
+
+        ``None`` until :meth:`wait`, :meth:`status` or :meth:`stop` has read the accepted start, and for a server
+        without ``/api/v2`` run control.
+        """
+        from pyvcell.vcml.vcml_remote import run_id_of
+
+        return run_id_of(self._saved_simulation)
+
+    def stop(self, timeout: float | None = 60.0) -> None:
+        """Ask the server to stop this job's run; returns once the stop is requested.
+
+        Stopping a run that has already ended changes nothing. A start the server rejected has nothing to stop.
+
+        Args:
+            timeout: Maximum seconds to wait for the server to accept a start that is still pending.
+        """
+        from pyvcell.vcml.vcml_remote import stop_simulation
+
+        stop_simulation(
+            self._saved_simulation, timeout=timeout, on_progress=self._on_progress, api_client=self._api_client
         )
-        status: Status = record.status  # type: ignore[assignment]
-        return status
 
     def wait(self, poll_interval: float | None = None, timeout: float | None = None) -> None:
         """Block until the simulation reaches a terminal state.

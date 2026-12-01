@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlparse
 
@@ -14,6 +16,7 @@ from pyvcell._internal.api.vcell_client.api.bio_model_resource_api import BioMod
 from pyvcell._internal.api.vcell_client.api.export_resource_api import ExportResourceApi
 from pyvcell._internal.api.vcell_client.api.simulation_resource_api import SimulationResourceApi
 from pyvcell._internal.api.vcell_client.api_client import ApiClient
+from pyvcell._internal.api.vcell_client.exceptions import ApiException
 from pyvcell._internal.api.vcell_client.models.exportable_data_type import ExportableDataType
 from pyvcell._internal.api.vcell_client.models.n5_export_request import N5ExportRequest
 from pyvcell._internal.api.vcell_client.models.standard_export_info import StandardExportInfo
@@ -25,6 +28,16 @@ from pyvcell._internal.api.vcell_client.models.variable_specs import VariableSpe
 from pyvcell._internal.client_identification import identify
 from pyvcell._internal.simdata.n5_data import vcell_n5_datastore
 from pyvcell.vcml.models import Application, Biomodel, Simulation
+from pyvcell.vcml.run_control import (
+    TERMINAL_RUN_STATES,
+    Problem,
+    RunCancelledError,
+    RunControlV2,
+    RunRejectedError,
+    check_run_succeeded,
+    problem_error,
+    use_v2_run_control,
+)
 from pyvcell.vcml.utils import load_vcml_str, to_vcml_str
 
 _TERMINAL_STATUSES = {Status.COMPLETED, Status.FAILED, Status.STOPPED}
@@ -39,6 +52,20 @@ _TERMINAL_STATUSES = {Status.COMPLETED, Status.FAILED, Status.STOPPED}
 DEFAULT_API_BASE_URL = "https://vcell-dev.cam.uchc.edu"
 
 _cached_api_client: ApiClient | None = None
+
+
+@dataclass
+class _V2Start:
+    """A start made through ``/api/v2`` by :func:`save_and_start`: its request, and its run once accepted."""
+
+    request_id: str
+    run_id: str | None = None
+
+
+# Simulation key -> the v2 start that save_and_start made of it in this process. Every save_and_start saves a new
+# simulation (a new key), so a key has at most one start here; wait_for_simulation and stop_simulation use it to
+# follow that start's own run rather than whatever run is latest.
+_v2_starts: dict[str, _V2Start] = {}
 
 
 def _resolve_api_client(api_client: ApiClient | None) -> ApiClient:
@@ -189,6 +216,11 @@ def save_and_start(
 
     Returns:
         A tuple of (saved_biomodel, saved_simulation) with server-assigned version keys.
+
+    Raises:
+        SimulationRunningError: If the server refuses the start because the simulation is running or a start of it
+            is already pending (``409``).
+        VCellProblemError: If the server refuses the start for another reason (for example ``too-many-jobs``).
     """
     api_client = _resolve_api_client(api_client)
     sim_name = simulation if isinstance(simulation, str) else simulation.name
@@ -216,10 +248,38 @@ def save_and_start(
     # Start
     if on_progress:
         on_progress("Starting simulation...")
-    sim_api = SimulationResourceApi(api_client)
-    sim_api.start_simulation(sim_id=saved_sim.version.key)
+    _start(api_client, saved_sim.version.key, on_progress)
 
     return saved_biomodel, saved_sim
+
+
+def _start(api_client: ApiClient, sim_key: str, on_progress: Callable[[str], None] | None) -> None:
+    """Start a run of the simulation, through ``/api/v2`` when the server offers it (see :mod:`run_control`)."""
+    if use_v2_run_control(api_client):
+        # Never retried over v1: a failed v2 start may have taken effect (run_control module docstring).
+        request = RunControlV2(api_client).start(sim_key)
+        _v2_starts[sim_key] = _V2Start(request_id=request.request_id)
+        if on_progress:
+            on_progress(f"Start requested (request {request.request_id})")
+        return
+    try:
+        SimulationResourceApi(api_client).start_simulation(sim_id=sim_key)
+    except ApiException as e:
+        if e.status == 409:
+            raise _v1_conflict(e, f"start simulation {sim_key}") from e
+        raise
+
+
+def _v1_conflict(e: ApiException, action: str) -> RuntimeError:
+    """The error for a v1 ``409``, whose message starts with the problem slug (``simulation-running: ...``)."""
+    try:
+        message = str(json.loads(e.body or "{}").get("message") or "")
+    except (ValueError, AttributeError):
+        message = str(e.body or "")
+    slug, sep, detail = message.partition(": ")
+    if not sep:
+        slug, detail = "conflict", message
+    return problem_error(Problem(type=f"/api/problems/{slug}", status=409, detail=detail or None), action)
 
 
 def wait_for_simulation(
@@ -232,8 +292,13 @@ def wait_for_simulation(
 ) -> None:
     """Poll simulation status until it reaches a terminal state.
 
+    Through ``/api/v2`` (see :mod:`pyvcell.vcml.run_control`), a simulation started by :func:`save_and_start` in
+    this process is followed by its start request until the server accepts it, and then by the run it names, so an
+    earlier run's result is never taken for this one's; success needs the run to complete with data. A simulation
+    started elsewhere is followed by its latest run. ``timeout`` covers both waits.
+
     Args:
-        biomodel: Saved biomodel (must have ``version.key``).
+        biomodel: Saved biomodel (must have ``version.key``; not needed through ``/api/v2``).
         simulation: Saved simulation (must have ``version.key``).
         poll_interval: Seconds between status polls.
         timeout: Maximum seconds to wait. ``None`` means wait indefinitely.
@@ -241,23 +306,45 @@ def wait_for_simulation(
         api_client: Authenticated API client. If ``None``, uses the client cached by :func:`login`.
 
     Raises:
-        RuntimeError: If the simulation fails, is stopped, or times out.
+        RuntimeError: If the simulation fails, is stopped, or times out. Through ``/api/v2`` also its subclasses
+            :class:`~pyvcell.vcml.run_control.RunRejectedError` (the server rejected the start),
+            :class:`~pyvcell.vcml.run_control.SimulationRunningError` (rejected: already running) and
+            :class:`~pyvcell.vcml.run_control.RunCancelledError` (a stop cancelled the start).
         ValueError: If the biomodel or simulation is missing version keys.
     """
     api_client = _resolve_api_client(api_client)
-    if biomodel.version is None or biomodel.version.key is None:
-        raise ValueError("biomodel must have a version key (save it to the server first)")
     if simulation.version is None or simulation.version.key is None:
         raise ValueError("simulation must have a version key (save it to the server first)")
+    sim_key = simulation.version.key
+    start = _v2_starts.get(sim_key)
+    if start is not None or use_v2_run_control(api_client):
+        deadline = None if timeout is None else time.monotonic() + timeout
+        rc = RunControlV2(api_client)
+        if start is not None:
+            # Wait for this start's own run: the request names it once the scheduler accepts it.
+            if start.run_id is None:
+                start.run_id = rc.wait_for_run_id(sim_key, start.request_id, poll_interval, deadline, on_progress)
+            rc.wait_for_run(sim_key, start.run_id, poll_interval, deadline, on_progress)
+            return
+        # Started elsewhere (no run id known here): follow the simulation's latest run.
+        while True:
+            run_status = rc.get_status(sim_key)
+            if on_progress:
+                on_progress(f"Status: {run_status.state}, Details: {run_status.detail}")
+            if run_status.state in TERMINAL_RUN_STATES:
+                check_run_succeeded(run_status.state, run_status.has_data, run_status.detail, sim_key)
+                return
+            if deadline is not None and time.monotonic() >= deadline:
+                raise RuntimeError(f"Simulation timed out after {timeout}s (last status: {run_status.state})")
+            time.sleep(poll_interval)
 
+    if biomodel.version is None or biomodel.version.key is None:
+        raise ValueError("biomodel must have a version key (save it to the server first)")
     sim_api = SimulationResourceApi(api_client)
     start_time = time.monotonic()
 
     while True:
-        status_record = sim_api.get_simulation_status(
-            sim_id=simulation.version.key,
-            bio_model_id=biomodel.version.key,
-        )
+        status_record = sim_api.get_simulation_status(sim_id=sim_key, bio_model_id=biomodel.version.key)
         status = status_record.status
         if on_progress:
             on_progress(f"Status: {status}, Details: {status_record.details}")
@@ -271,6 +358,135 @@ def wait_for_simulation(
             raise RuntimeError(f"Simulation timed out after {timeout}s (last status: {status})")
 
         time.sleep(poll_interval)
+
+
+def stop_simulation(
+    simulation: Simulation,
+    run_id: str | None = None,
+    poll_interval: float = 2.0,
+    timeout: float | None = 60.0,
+    on_progress: Callable[[str], None] | None = None,
+    api_client: ApiClient | None = None,
+) -> None:
+    """Ask the server to stop a run of a simulation; returns once the stop is requested.
+
+    Through ``/api/v2`` a stop names its run: ``run_id`` if given; else the run of the start
+    :func:`save_and_start` made in this process (waiting up to ``timeout`` for the server to accept that start,
+    which takes a few seconds; a start that was rejected or cancelled has nothing to stop); else the simulation's
+    latest run. A simulation that never ran has nothing to stop. Through v1, the simulation's latest run is
+    stopped and a pending start is cancelled.
+
+    Args:
+        simulation: Saved simulation (must have ``version.key``).
+        run_id: The run to stop (``/api/v2`` only). ``None`` chooses as above.
+        poll_interval: Seconds between reads of a pending start request.
+        timeout: Maximum seconds to wait for a pending start to be accepted. ``None`` means wait indefinitely.
+        on_progress: Optional callback receiving status strings.
+        api_client: Authenticated API client. If ``None``, uses the client cached by :func:`login`.
+
+    Raises:
+        ValueError: If the simulation is missing a version key.
+        VCellProblemError: If the server refuses the stop (for example ``wrong-site``, or ``forbidden``).
+    """
+    api_client = _resolve_api_client(api_client)
+    if simulation.version is None or simulation.version.key is None:
+        raise ValueError("simulation must have a version key (save it to the server first)")
+    sim_key = simulation.version.key
+    start = _v2_starts.get(sim_key)
+    if run_id is None and start is None and not use_v2_run_control(api_client):
+        SimulationResourceApi(api_client).stop_simulation(sim_id=sim_key)
+        if on_progress:
+            on_progress(f"Stop requested for simulation {sim_key}")
+        return
+
+    rc = RunControlV2(api_client)
+    if run_id is None and start is not None:
+        if start.run_id is None:
+            deadline = None if timeout is None else time.monotonic() + timeout
+            try:
+                start.run_id = rc.wait_for_run_id(sim_key, start.request_id, poll_interval, deadline, on_progress)
+            except (RunRejectedError, RunCancelledError) as e:
+                if on_progress:
+                    on_progress(f"Nothing to stop: {e}")
+                return
+        run_id = start.run_id
+    if run_id is None:
+        latest = rc.get_status(sim_key).latest_run
+        if latest is None:
+            if on_progress:
+                on_progress(f"Nothing to stop: simulation {sim_key} never ran")
+            return
+        run_id = latest.run_id
+    run = rc.stop(sim_key, run_id)
+    if on_progress:
+        on_progress(f"Stop requested for run {run_id}: {run.state}")
+
+
+def run_id_of(simulation: Simulation) -> str | None:
+    """The run id of the ``/api/v2`` start :func:`save_and_start` made of ``simulation``, once it is known.
+
+    Known after :func:`wait_for_simulation` (or :func:`stop_simulation`) has read the accepted start request;
+    ``None`` before then, and for a v1 start.
+    """
+    if simulation.version is None or simulation.version.key is None:
+        return None
+    start = _v2_starts.get(simulation.version.key)
+    return None if start is None else start.run_id
+
+
+_V2_TO_V1_STATUS = {
+    "never-ran": Status.NEVER_RAN,
+    "waiting": Status.WAITING,
+    "queued": Status.QUEUED,
+    "dispatched": Status.DISPATCHED,
+    "running": Status.RUNNING,
+    "completed": Status.COMPLETED,
+    "failed": Status.FAILED,
+    "stopped": Status.STOPPED,
+}
+
+
+def _as_status(state: str, stop_requested: bool) -> Status:
+    if stop_requested and state not in TERMINAL_RUN_STATES and state != "never-ran":
+        return Status.STOP_REQUESTED
+    return _V2_TO_V1_STATUS.get(state, Status.UNKNOWN)
+
+
+def simulation_status(biomodel: Biomodel, simulation: Simulation, api_client: ApiClient | None = None) -> Status:
+    """Read the simulation's status once, as the v1 :class:`Status` (``/api/v2`` states are mapped onto it).
+
+    Through ``/api/v2``, a simulation started by :func:`save_and_start` in this process reports that start's own
+    run: ``START_REQUESTED`` while the start is pending, ``FAILED`` if it was rejected, ``NEVER_RAN`` if a stop
+    cancelled it.
+    """
+    api_client = _resolve_api_client(api_client)
+    if simulation.version is None or simulation.version.key is None:
+        raise ValueError("simulation is missing a version key")
+    sim_key = simulation.version.key
+    start = _v2_starts.get(sim_key)
+    if start is not None or use_v2_run_control(api_client):
+        rc = RunControlV2(api_client)
+        if start is not None and start.run_id is None:
+            request = rc.get_request(sim_key, start.request_id)
+            if request.state == "accepted" and request.run_id is not None:
+                start.run_id = request.run_id
+            elif request.state == "rejected":
+                return Status.FAILED
+            elif request.state == "cancelled":
+                return Status.NEVER_RAN
+            else:
+                return Status.START_REQUESTED
+        if start is not None and start.run_id is not None:
+            run = rc.get_run(sim_key, start.run_id)
+            return _as_status(run.state, run.stop_requested)
+        status = rc.get_status(sim_key)
+        return _as_status(status.state, status.latest_run is not None and status.latest_run.stop_requested)
+
+    if biomodel.version is None or biomodel.version.key is None:
+        raise ValueError("biomodel is missing a version key")
+    record = SimulationResourceApi(api_client).get_simulation_status(sim_id=sim_key, bio_model_id=biomodel.version.key)
+    result: Status = record.status  # type: ignore[assignment]
+    return result
 
 
 def export_n5(

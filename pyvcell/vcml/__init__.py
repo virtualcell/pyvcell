@@ -82,6 +82,7 @@ if TYPE_CHECKING:
     from pyvcell.sim_results.moving_boundary_result import MovingBoundaryResult
     from pyvcell.sim_results.ode_result import OdeResult
     from pyvcell.vcml.field import Field
+    from pyvcell.vcml.run_control import RunCancelledError, RunRejectedError, SimulationRunningError, VCellProblemError
     from pyvcell.vcml.session import SimulationJob, VCellSession
     from pyvcell.vcml.utils import (
         field_data_refs,
@@ -117,6 +118,10 @@ _LAZY_IMPORTS: dict[str, str] = {
     "Field": "pyvcell.vcml.field",
     "VcmlWriter": "pyvcell.vcml.vcml_writer",
     **dict.fromkeys(["SimulationJob", "VCellSession"], "pyvcell.vcml.session"),
+    **dict.fromkeys(
+        ["RunCancelledError", "RunRejectedError", "SimulationRunningError", "VCellProblemError"],
+        "pyvcell.vcml.run_control",
+    ),
     **dict.fromkeys(["connect", "logout"], "pyvcell.vcml.vcml_remote"),
     **dict.fromkeys(["simulate", "cartesian_mesh_from_geometry"], "pyvcell.vcml.vcml_simulation"),
     "simulate_moving_boundary": "pyvcell.vcml.vcml_mb_simulation",
@@ -245,9 +250,12 @@ __all__ = [
     "PdeEquation",
     "PixelClass",
     "Reaction",
+    "RunCancelledError",
+    "RunRejectedError",
     "SegmentedImageGeometry",
     "Simulation",
     "SimulationJob",
+    "SimulationRunningError",
     "SmoldynSimulationOptions",
     "Species",
     "SpeciesMapping",
@@ -257,6 +265,7 @@ __all__ = [
     "SubVolumeType",
     "SurfaceClass",
     "VCMLDocument",
+    "VCellProblemError",
     "VCellSession",
     "VariableInitialCount",
     "VcmlReader",
