@@ -81,6 +81,14 @@ if TYPE_CHECKING:
     from pyvcell._internal.geometry import SegmentedImageGeometry
     from pyvcell.sim_results.moving_boundary_result import MovingBoundaryResult
     from pyvcell.sim_results.ode_result import OdeResult
+    from pyvcell.vcml.dataset_info import (
+        DatasetInfo,
+        DatasetInfoNotSupportedError,
+        DatasetOutputs,
+        DatasetVariable,
+        MeshSummary,
+        NoResultsError,
+    )
     from pyvcell.vcml.field import Field
     from pyvcell.vcml.run_control import RunCancelledError, RunRejectedError, SimulationRunningError, VCellProblemError
     from pyvcell.vcml.session import SimulationJob, VCellSession
@@ -106,7 +114,7 @@ if TYPE_CHECKING:
     )
     from pyvcell.vcml.vcml_mb_simulation import simulate_moving_boundary
     from pyvcell.vcml.vcml_ode_simulation import simulate_ode, simulate_ode_vcml
-    from pyvcell.vcml.vcml_remote import connect, logout
+    from pyvcell.vcml.vcml_remote import connect, get_dataset_info, logout
     from pyvcell.vcml.vcml_simulation import cartesian_mesh_from_geometry, simulate
     from pyvcell.vcml.vcml_writer import VcmlWriter
     from pyvcell.vcml.workspace import get_workspace_dir, set_workspace_dir
@@ -122,7 +130,18 @@ _LAZY_IMPORTS: dict[str, str] = {
         ["RunCancelledError", "RunRejectedError", "SimulationRunningError", "VCellProblemError"],
         "pyvcell.vcml.run_control",
     ),
-    **dict.fromkeys(["connect", "logout"], "pyvcell.vcml.vcml_remote"),
+    **dict.fromkeys(
+        [
+            "DatasetInfo",
+            "DatasetInfoNotSupportedError",
+            "DatasetOutputs",
+            "DatasetVariable",
+            "MeshSummary",
+            "NoResultsError",
+        ],
+        "pyvcell.vcml.dataset_info",
+    ),
+    **dict.fromkeys(["connect", "get_dataset_info", "logout"], "pyvcell.vcml.vcml_remote"),
     **dict.fromkeys(["simulate", "cartesian_mesh_from_geometry"], "pyvcell.vcml.vcml_simulation"),
     "simulate_moving_boundary": "pyvcell.vcml.vcml_mb_simulation",
     "MovingBoundaryResult": "pyvcell.sim_results.moving_boundary_result",
@@ -216,6 +235,10 @@ __all__ = [
     "Compartment",
     "CompartmentSubDomain",
     "Constant",
+    "DatasetInfo",
+    "DatasetInfoNotSupportedError",
+    "DatasetOutputs",
+    "DatasetVariable",
     "Effect",
     "Event",
     "EventAssignment",
@@ -238,10 +261,12 @@ __all__ = [
     "MathVariableType",
     "MembraneRegionEquation",
     "MembraneSubDomain",
+    "MeshSummary",
     "Model",
     "ModelParameter",
     "MovingBoundaryResult",
     "MovingBoundarySolverOptions",
+    "NoResultsError",
     "OdeEquation",
     "OdeResult",
     "ParticleInitialCount",
@@ -277,6 +302,7 @@ __all__ = [
     "connect",
     "convert_vcml_units",
     "field_data_refs",
+    "get_dataset_info",
     "get_workspace_dir",
     "load_antimony_file",
     "load_antimony_str",
