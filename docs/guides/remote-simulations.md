@@ -108,6 +108,28 @@ Starting a simulation that is already running, or whose start is already pending
 
 On a VCell server that offers the `/api/v2` run endpoints, a start returns a request that the server accepts within a few seconds, naming the new run (`job.run_id`); `wait()`, `status` and `stop()` then follow that run, never an earlier one. pyvcell asks the server once per session whether it offers them, and otherwise uses the older v1 calls. Set the environment variable `PYVCELL_RUN_CONTROL` to `v2` or `v1` to choose explicitly (default `auto`).
 
+## Read a dataset's metadata
+
+A simulation's results are stored per job: one job per point of its parameter scan (job `0` for a simulation without a scan). `get_dataset_info()` reads one job's metadata without downloading any data:
+
+```python
+info = job.dataset_info()  # or session.get_dataset_info(simulation_or_key, job_index=0)
+
+print(info.format)  # "finite-volume", "nonspatial", ...
+print(info.times)  # the saved times, as stored
+for v in info.variables:
+    print(v.name, v.kind, v.domain, "function" if v.is_function else "variable")
+print(info.dimension, info.origin, info.extent)  # spatial results, on servers that send them
+```
+
+It works on an anonymous session (`vc.connect()`) for public simulations, where the server allows anonymous data reads. A job that has not run yet, or has saved nothing yet, raises `vc.NoResultsError`; a simulation that does not exist or that you cannot read raises `vc.VCellProblemError` with the problem `not-found`. On a server that does not offer dataset metadata (it does not list `data.dataset-info` in `/api/v2/capabilities`), `get_dataset_info()` raises `vc.DatasetInfoNotSupportedError`.
+
+## Export results
+
+`job.export()` (and `pyvcell.vcml.vcml_remote.export_n5`) writes one job's results as N5. Pass `job_index=` to export another point of a parameter scan, and `variable_names=` to choose what to export (variables or functions).
+
+On a server that offers dataset metadata, the export covers every saved time of the job, read from the dataset itself, so simulations that save every N solver steps can be exported too. The default variables are the dataset's stored volume variables, the only kind VCell's N5 export writes, and names are checked against the dataset before the export starts. Results that are not spatial cannot be exported as N5. On an older server the times are computed from the simulation's output settings, and the default variables are the application's species.
+
 The simulation lifecycle follows these states:
 
 `NEVER_RAN` → `START_REQUESTED` → `DISPATCHED` → `QUEUED` → `RUNNING` → `COMPLETED`
@@ -148,13 +170,14 @@ print(saved_biomodel.version.key)
 
 ## Session API reference
 
-| Method                     | Auth required? | Purpose                       | Returns                      |
-| -------------------------- | -------------- | ----------------------------- | ---------------------------- |
-| `session.load_biomodel()`  | No (public ID) | Load model by ID or name      | `Biomodel`                   |
-| `session.list_biomodels()` | Yes\*          | List accessible models        | `list[dict]`                 |
-| `session.save_biomodel()`  | Yes            | Save model to server          | `Biomodel` with version keys |
-| `session.run_sim()`        | Yes            | Save, run, export (blocking)  | `TensorStore`                |
-| `session.start_sim()`      | Yes            | Save and start (non-blocking) | `SimulationJob`              |
+| Method                       | Auth required?   | Purpose                       | Returns                      |
+| ---------------------------- | ---------------- | ----------------------------- | ---------------------------- |
+| `session.load_biomodel()`    | No (public ID)   | Load model by ID or name      | `Biomodel`                   |
+| `session.list_biomodels()`   | Yes\*            | List accessible models        | `list[dict]`                 |
+| `session.save_biomodel()`    | Yes              | Save model to server          | `Biomodel` with version keys |
+| `session.run_sim()`          | Yes              | Save, run, export (blocking)  | `TensorStore`                |
+| `session.start_sim()`        | Yes              | Save and start (non-blocking) | `SimulationJob`              |
+| `session.get_dataset_info()` | No (public data) | Read a job's results metadata | `DatasetInfo`                |
 
 | SimulationJob method | Purpose                    | Returns                    |
 | -------------------- | -------------------------- | -------------------------- |
@@ -162,6 +185,7 @@ print(saved_biomodel.version.key)
 | `job.wait()`         | Block until terminal state | `None` (raises on failure) |
 | `job.stop()`         | Ask the server to stop     | `None`                     |
 | `job.run_id`         | The run this job started   | `str` or `None`            |
+| `job.dataset_info()` | Read the results metadata  | `DatasetInfo`              |
 | `job.export()`       | Export results as N5       | `TensorStore`              |
 | `job.result()`       | `wait()` then `export()`   | `TensorStore`              |
 
