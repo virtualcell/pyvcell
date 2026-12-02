@@ -33,7 +33,7 @@ class Capabilities(BaseModel):
         alias="serverVersion",
     )
     areas: List[StrictStr] = Field(
-        description="API areas this server serves (migration plan D-22), sorted: core (/api/v2/...) and, later, data (/api/v2/data/...). Paths of an area not listed are not served here."
+        description="API areas this server serves (migration plan D-22), sorted: core (/api/v2/...) and data (/api/v2/data/...). Paths of an area not listed are not served here."
     )
     feature_groups: List[StrictStr] = Field(
         description="Feature groups this server offers, sorted. Each names a set of /api/v2 endpoints that a client switches to together, such as users.preferences (GET and PUT /api/v2/users/me/preferences).",
