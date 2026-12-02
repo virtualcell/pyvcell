@@ -434,7 +434,7 @@ def test_unreachable_capabilities_mean_v1_and_are_asked_again() -> None:
     client = ApiClient(configuration=Configuration(host="http://127.0.0.1:9"))  # nothing listens there
     client.configuration.retries = 0
     assert not run_control.use_v2_run_control(client)
-    assert run_control._cached_offer(client) is None
+    assert run_control._cached_capabilities(client) is None
 
 
 def test_v1_409_is_a_simulation_running_error(fake: FakeVCell, api_client: ApiClient, saved: tuple[Any, Any]) -> None:
