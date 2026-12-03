@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from tensorstore._tensorstore import TensorStore  # type: ignore[import-not-found]
 
 from pyvcell._internal.api.vcell_client.api_client import ApiClient
 from pyvcell._internal.api.vcell_client.models.status import Status
 from pyvcell.vcml.models import Biomodel, Simulation
+
+if TYPE_CHECKING:
+    from pyvcell.vcml.dataset_info import DatasetInfo
 
 
 class SimulationJob:
@@ -103,12 +107,27 @@ class SimulationJob:
             api_client=self._api_client,
         )
 
+    def dataset_info(self, job_index: int = 0) -> DatasetInfo:
+        """Read the metadata of this simulation's results for one job: saved times, variables, outputs, domain.
+
+        Args:
+            job_index: The job's index, from 0: its parameter-scan point.
+
+        Raises:
+            DatasetInfoNotSupportedError: The server does not offer results metadata.
+            NoResultsError: The job has no results yet.
+        """
+        from pyvcell.vcml.vcml_remote import get_dataset_info
+
+        return get_dataset_info(self._saved_simulation, job_index=job_index, api_client=self._api_client)
+
     def export(
         self,
         variable_names: list[str] | None = None,
         dataset_name: str | None = None,
         poll_interval: float | None = None,
         timeout: float | None = None,
+        job_index: int = 0,
     ) -> TensorStore:
         """Export simulation results as N5 and open as a TensorStore.
 
@@ -117,6 +136,7 @@ class SimulationJob:
             dataset_name: Override the N5 dataset name.
             poll_interval: Override the default poll interval (seconds).
             timeout: Override the default timeout (seconds).
+            job_index: The job to export, from 0: its parameter-scan point.
 
         Returns:
             A TensorStore pointing to the exported N5 data.
@@ -132,6 +152,7 @@ class SimulationJob:
             timeout=timeout if timeout is not None else self._timeout,
             on_progress=self._on_progress,
             api_client=self._api_client,
+            job_index=job_index,
         )
 
     def result(
@@ -140,6 +161,7 @@ class SimulationJob:
         dataset_name: str | None = None,
         poll_interval: float | None = None,
         timeout: float | None = None,
+        job_index: int = 0,
     ) -> TensorStore:
         """Wait for completion, then export and return results.
 
@@ -150,7 +172,11 @@ class SimulationJob:
         """
         self.wait(poll_interval=poll_interval, timeout=timeout)
         return self.export(
-            variable_names=variable_names, dataset_name=dataset_name, poll_interval=poll_interval, timeout=timeout
+            variable_names=variable_names,
+            dataset_name=dataset_name,
+            poll_interval=poll_interval,
+            timeout=timeout,
+            job_index=job_index,
         )
 
 
@@ -306,6 +332,27 @@ class VCellSession:
         from pyvcell.vcml.utils import list_biomodels
 
         return list_biomodels(api_client=self._api_client)
+
+    def get_dataset_info(self, simulation: Simulation | str | int, job_index: int = 0) -> DatasetInfo:
+        """Read the metadata of a simulation's results for one job: saved times, variables, outputs, domain.
+
+        Works without signing in for a public simulation, on servers that allow anonymous data reads.
+
+        Args:
+            simulation: A saved simulation (with ``version.key``), or a simulation key.
+            job_index: The job's index, from 0: its parameter-scan point.
+
+        Returns:
+            A :class:`~pyvcell.vcml.dataset_info.DatasetInfo`.
+
+        Raises:
+            DatasetInfoNotSupportedError: The server does not offer results metadata.
+            NoResultsError: The job has no results yet.
+            VCellProblemError: Any other refusal, such as ``not-found``.
+        """
+        from pyvcell.vcml.vcml_remote import get_dataset_info
+
+        return get_dataset_info(simulation, job_index=job_index, api_client=self._api_client)
 
     def load_biomodel(
         self,

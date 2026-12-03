@@ -11,6 +11,7 @@ from pyvcell._internal.api.vcell_client.api.math_model_resource_api import MathM
 from pyvcell._internal.api.vcell_client.api.publication_resource_api import PublicationResourceApi
 from pyvcell._internal.api.vcell_client.api.server_api import ServerApi
 from pyvcell._internal.api.vcell_client.api.simulation_resource_api import SimulationResourceApi
+from pyvcell._internal.api.vcell_client.api.simulation_data_api import SimulationDataApi
 from pyvcell._internal.api.vcell_client.api.simulations_api import SimulationsApi
 from pyvcell._internal.api.vcell_client.api.solver_resource_api import SolverResourceApi
 from pyvcell._internal.api.vcell_client.api.users_resource_api import UsersResourceApi

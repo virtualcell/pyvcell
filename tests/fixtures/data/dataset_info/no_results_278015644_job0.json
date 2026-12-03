@@ -1,0 +1,8 @@
+{
+    "type": "/api/problems/no-results",
+    "title": "No results",
+    "status": 404,
+    "detail": "Simulation 278015644 has no results for job 0: it has not run, or has written nothing yet.",
+    "instance": "/api/v2/data/simulations/278015644/jobs/0/info",
+    "requestId": "e5e990391b290c8081918a14193c5f41"
+}

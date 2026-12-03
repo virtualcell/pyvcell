@@ -27,6 +27,15 @@ from pyvcell._internal.api.vcell_client.models.variable_mode import VariableMode
 from pyvcell._internal.api.vcell_client.models.variable_specs import VariableSpecs
 from pyvcell._internal.client_identification import identify
 from pyvcell._internal.simdata.n5_data import vcell_n5_datastore
+from pyvcell.vcml.dataset_info import (
+    DATASET_INFO_FEATURE_GROUP,
+    NONSPATIAL,
+    VOLUME,
+    DatasetInfo,
+    DatasetInfoNotSupportedError,
+    read_dataset_info,
+    server_offers_dataset_info,
+)
 from pyvcell.vcml.models import Application, Biomodel, Simulation
 from pyvcell.vcml.run_control import (
     TERMINAL_RUN_STATES,
@@ -489,6 +498,110 @@ def simulation_status(biomodel: Biomodel, simulation: Simulation, api_client: Ap
     return result
 
 
+def _simulation_key(simulation: Simulation | str | int) -> str:
+    if isinstance(simulation, (str, int)):
+        return str(simulation)
+    if simulation.version is None or simulation.version.key is None:
+        raise ValueError("simulation must have a version key (save it first)")
+    return simulation.version.key
+
+
+def get_dataset_info(
+    simulation: Simulation | str | int,
+    job_index: int = 0,
+    api_client: ApiClient | None = None,
+) -> DatasetInfo:
+    """Read the metadata of a remote simulation's results: one job (one parameter-scan point) of it.
+
+    Answers the saved times, the variables and the functions stored with the results (with their kinds and
+    domains), which other outputs exist (particles, NFSim molecular configurations), and, for spatial results, the
+    domain's origin and extent and the meshes. Public simulations can be read without signing in on servers that
+    allow anonymous data reads (``VCellSession.get_dataset_info`` on a ``vc.connect()`` session).
+
+    Args:
+        simulation: A saved simulation (with ``version.key``), or a simulation key. It may be the simulation whose
+            results are wanted or the one that holds them.
+        job_index: The job's index, from 0: its parameter-scan point.
+        api_client: API client. If ``None``, uses the client cached by :func:`connect` with ``login=True``.
+
+    Returns:
+        A :class:`~pyvcell.vcml.dataset_info.DatasetInfo`.
+
+    Raises:
+        DatasetInfoNotSupportedError: The server does not advertise ``data.dataset-info``.
+        NoResultsError: The job has no results yet (not run, or nothing saved yet).
+        VCellProblemError: Any other refusal: ``not-found`` for a simulation that does not exist, that the caller
+            cannot read, or a job index past the scan; ``not-authenticated`` where anonymous reads are off;
+            ``service-unavailable`` when the server's storage is busy (retry later).
+        ValueError: The simulation has no key, or ``job_index`` is negative.
+    """
+    api_client = _resolve_api_client(api_client)
+    sim_key = _simulation_key(simulation)
+    if not server_offers_dataset_info(api_client):
+        raise DatasetInfoNotSupportedError(
+            f"The VCell server at {api_client.configuration.host} does not offer results metadata "
+            f"(feature group {DATASET_INFO_FEATURE_GROUP!r}); it needs a newer server"
+        )
+    return read_dataset_info(api_client, sim_key, job_index)
+
+
+def _guessed_times(simulation: Simulation) -> list[float]:
+    """The output times a simulation's settings imply: the fallback for servers without dataset info."""
+    if simulation.output_time_step is not None:
+        num_time_points = int(simulation.duration / simulation.output_time_step) + 1
+        return [i * simulation.output_time_step for i in range(num_time_points)]
+    if simulation.output_times is not None:
+        return [0.0, *simulation.output_times]
+    raise ValueError(
+        f"simulation '{simulation.name}' saves every {simulation.keep_every} solver steps, so its output times "
+        "are not known in advance; on this server export needs an output_time_step or output_times"
+    )
+
+
+def _export_plan(
+    api_client: ApiClient,
+    simulation: Simulation,
+    sim_key: str,
+    job_index: int,
+    biomodel: Biomodel | None,
+    variable_names: list[str] | None,
+) -> tuple[list[float], list[str]]:
+    """The times and variables to export: the dataset's own when the server describes it, else guessed."""
+    if server_offers_dataset_info(api_client):
+        info = read_dataset_info(api_client, sim_key, job_index)
+        if info.format == NONSPATIAL:
+            raise ValueError(
+                f"simulation '{simulation.name}' has non-spatial results; N5 export writes spatial results only"
+            )
+        if not info.times:
+            raise RuntimeError(f"simulation '{simulation.name}' job {job_index} has no saved times to export yet")
+        if variable_names is None:
+            variable_names = [v.name for v in info.variables if v.kind == VOLUME and not v.is_function and not v.hidden]
+            if not variable_names:
+                raise ValueError(
+                    f"simulation '{simulation.name}' job {job_index} has no volume variables to export; "
+                    "name the variables or functions to export with variable_names"
+                )
+        else:
+            known = {v.name for v in info.variables}
+            unknown = [name for name in variable_names if name not in known]
+            if unknown:
+                raise ValueError(
+                    f"simulation '{simulation.name}' job {job_index} has no variable or function named "
+                    f"{', '.join(map(repr, unknown))}; it has {', '.join(sorted(known))}"
+                )
+        return list(info.times), variable_names
+
+    # An older server: guess the times from the settings and the variables from the species mappings.
+    all_times = _guessed_times(simulation)
+    if variable_names is None:
+        if biomodel is None:
+            raise ValueError("biomodel is required when variable_names is not specified")
+        app = _find_app_for_simulation(biomodel, simulation)
+        variable_names = [sm.species_name for sm in app.species_mappings]
+    return all_times, variable_names
+
+
 def export_n5(
     simulation: Simulation,
     biomodel: Biomodel | None = None,
@@ -498,51 +611,48 @@ def export_n5(
     timeout: float | None = None,
     on_progress: Callable[[str], None] | None = None,
     api_client: ApiClient | None = None,
+    job_index: int = 0,
 ) -> TensorStore:
     """Export simulation results as N5 and open as a TensorStore.
 
+    On a server that describes its datasets (it advertises ``data.dataset-info``), the export covers every
+    **saved** time of the job, read from the dataset itself, so simulations that save every N solver steps can be
+    exported too; the default variables are the dataset's volume variables; and named variables are checked
+    against the dataset before the export starts. On an older server the times are computed from the simulation's
+    output settings and the default variables are the application's species.
+
     Args:
         simulation: Saved simulation (must have ``version.key``).
-        biomodel: Saved biomodel. Required when ``variable_names`` is ``None``
-            so that species names can be derived from the application.
-        variable_names: Variables to export. ``None`` exports all species
-            from the application (requires ``biomodel``).
+        biomodel: Saved biomodel. Needed on an older server when ``variable_names`` is ``None``, to derive the
+            species names from the application.
+        variable_names: Variables (or functions) to export. ``None`` exports the dataset's volume variables (on an
+            older server: all species of the application, which needs ``biomodel``).
         dataset_name: Name for the N5 dataset. Defaults to ``None`` (server-assigned).
         poll_interval: Seconds between export status polls.
         timeout: Maximum seconds to wait for the export. ``None`` means wait indefinitely.
         on_progress: Optional callback receiving status strings.
         api_client: Authenticated API client. If ``None``, uses the client cached by :func:`login`.
+        job_index: The job to export, from 0: its parameter-scan point.
 
     Returns:
         A TensorStore pointing to the exported N5 data.
 
     Raises:
-        ValueError: If the simulation is missing a version key, or if
-            ``variable_names`` is ``None`` and ``biomodel`` is not provided.
+        ValueError: If the simulation is missing a version key; if ``job_index`` is negative; if the results are
+            non-spatial, have no volume variables, or lack a named variable; or, on an older server, if
+            ``variable_names`` is ``None`` and ``biomodel`` is not provided, or the output times are not known.
+        NoResultsError: If the job has no results yet.
         RuntimeError: If the export fails or times out.
     """
     api_client = _resolve_api_client(api_client)
     if simulation.version is None or simulation.version.key is None:
         raise ValueError("simulation must have a version key (save and run it first)")
+    if job_index < 0:
+        raise ValueError(f"job_index must be 0 or more, not {job_index}")
+    sim_key = simulation.version.key
 
-    # Build time specs from simulation parameters
-    if simulation.output_time_step is not None:
-        num_time_points = int(simulation.duration / simulation.output_time_step) + 1
-        all_times = [i * simulation.output_time_step for i in range(num_time_points)]
-    elif simulation.output_times is not None:
-        all_times = [0.0, *simulation.output_times]
-    else:
-        raise ValueError(
-            f"simulation '{simulation.name}' saves every {simulation.keep_every} solver steps, so its output times "
-            "are not known in advance; export needs an output_time_step or output_times"
-        )
+    all_times, variable_names = _export_plan(api_client, simulation, sim_key, job_index, biomodel, variable_names)
 
-    # Build variable specs
-    if variable_names is None:
-        if biomodel is None:
-            raise ValueError("biomodel is required when variable_names is not specified")
-        app = _find_app_for_simulation(biomodel, simulation)
-        variable_names = [sm.species_name for sm in app.species_mappings]
     if len(variable_names) == 1:
         var_specs = VariableSpecs(variableNames=variable_names, mode=VariableMode.VARIABLE_ONE)
     else:
@@ -551,12 +661,12 @@ def export_n5(
     request = N5ExportRequest(
         standardExportInformation=StandardExportInfo(
             simulationName=simulation.name,
-            simulationKey=simulation.version.key,
-            simulationJob=0,
+            simulationKey=sim_key,
+            simulationJob=job_index,
             variableSpecs=var_specs,
             timeSpecs=TimeSpecs(
                 beginTimeIndex=0,
-                endTimeIndex=num_time_points - 1,
+                endTimeIndex=len(all_times) - 1,
                 allTimes=all_times,
                 mode=TimeMode.TIME_RANGE,
             ),

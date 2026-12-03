@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class Problem(BaseModel):
     """
-    RFC 9457 problem details: the body of every /api/v2 error, sent as application/problem+json. Clients branch on 'type'. Problem types (under /api/problems/): bad-request (400), validation-failed (400), not-authenticated (401), account-not-linked (403), forbidden (403), not-found (404), simulation-running (409), too-many-jobs (409), wrong-site (409), cursor-expired (410), request-too-large (413), internal-error (500), service-unavailable (503).
+    RFC 9457 problem details: the body of every /api/v2 error, sent as application/problem+json. Clients branch on 'type'. Problem types (under /api/problems/): bad-request (400), validation-failed (400), not-authenticated (401), account-not-linked (403), forbidden (403), not-found (404), no-results (404), simulation-running (409), too-many-jobs (409), wrong-site (409), document-published (409), curation-transition (409), cursor-expired (410), precondition-failed (412), request-too-large (413), too-large (413), internal-error (500), service-unavailable (503).
     """  # noqa: E501
 
     type: StrictStr = Field(
@@ -46,7 +46,20 @@ class Problem(BaseModel):
     errors: Optional[List[FieldError]] = Field(
         default=None, description="For a failed validation: one entry per invalid field."
     )
-    __properties: ClassVar[List[str]] = ["type", "title", "status", "detail", "instance", "requestId", "errors"]
+    cursor: Optional[StrictStr] = Field(
+        default=None,
+        description="For cursor-expired (410) only: a cursor at the head of the event log. Re-read the resources you follow, then poll again with this cursor as 'after'.",
+    )
+    __properties: ClassVar[List[str]] = [
+        "type",
+        "title",
+        "status",
+        "detail",
+        "instance",
+        "requestId",
+        "errors",
+        "cursor",
+    ]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -118,5 +131,6 @@ class Problem(BaseModel):
             "errors": [FieldError.from_dict(_item) for _item in obj["errors"]]
             if obj.get("errors") is not None
             else None,
+            "cursor": obj.get("cursor"),
         })
         return _obj

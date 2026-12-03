@@ -229,9 +229,41 @@ class RunStatus:
 # Choosing v2 or v1
 # --------------------------------------------------------------------------------------------------------------------
 
-# Per API client: True if the server advertises v2 run control. Only definite answers are kept (a capabilities
-# document, or a 404 from a server without the endpoint); a failure to ask is asked again next time.
-_offers_v2: weakref.WeakKeyDictionary[ApiClient, bool] = weakref.WeakKeyDictionary()
+
+@dataclass(frozen=True)
+class ServerCapabilities:
+    """What ``GET /api/v2/capabilities`` says a server serves: its API areas and its feature groups.
+
+    A server without the endpoint (an older server) serves no area and offers no feature group.
+    """
+
+    areas: frozenset[str] = frozenset()
+    feature_groups: frozenset[str] = frozenset()
+
+    def offers(self, feature_group: str, area: str | None = None) -> bool:
+        """Whether the server lists ``feature_group`` (and, when given, serves ``area``)."""
+        return feature_group in self.feature_groups and (area is None or area in self.areas)
+
+    @staticmethod
+    def from_json(body: bytes | str | None) -> ServerCapabilities:
+        """Read a capabilities document; anything that is not one (an HTML page, say) offers nothing."""
+        try:
+            document = json.loads(body or b"")
+        except ValueError:
+            # Not a capabilities document: a server without the endpoint whose web app answers unknown paths with
+            # its HTML page (production, before /api/v2) is an older server.
+            return ServerCapabilities()
+        if not isinstance(document, dict):
+            return ServerCapabilities()
+        return ServerCapabilities(
+            areas=frozenset(str(a) for a in document.get("areas") or [] if isinstance(a, str)),
+            feature_groups=frozenset(str(g) for g in document.get("featureGroups") or [] if isinstance(g, str)),
+        )
+
+
+# Per API client: what the server advertises. Only definite answers are kept (a capabilities document, or a 404 from
+# a server without the endpoint); a failure to ask is asked again next time.
+_capabilities: weakref.WeakKeyDictionary[ApiClient, ServerCapabilities] = weakref.WeakKeyDictionary()
 
 
 def run_control_mode() -> str:
@@ -242,42 +274,48 @@ def run_control_mode() -> str:
     return mode
 
 
-def server_offers_v2_run_control(api_client: ApiClient) -> bool:
-    """Whether the server lists :data:`RUN_CONTROL_FEATURE_GROUP` in ``GET /api/v2/capabilities``.
+def server_capabilities(api_client: ApiClient) -> ServerCapabilities | None:
+    """The server's ``GET /api/v2/capabilities`` answer, read once per API client.
 
-    Asked once per API client. A server without the endpoint (``404``, or a ``200`` that is not a capabilities
-    document) does not offer it; any other failure is logged and taken as "not offered" for this call only.
+    A server without the endpoint (``404``, or a ``200`` that is not a capabilities document) offers nothing. Any
+    other failure is logged and answers ``None`` ("unknown"), which callers take as "not offered" for this call
+    only: it is asked again next time.
     """
-    cached = _cached_offer(api_client)
+    cached = _cached_capabilities(api_client)
     if cached is not None:
         return cached
     try:
         response = ServerApi(api_client).get_capabilities_without_preload_content()
         status, body = response.status, response.data
-    except Exception as e:  # transport failure: use v1 now, ask again next time
-        logger.warning("Could not read the server's capabilities, using the v1 run calls: %s", e)
-        return False
+    except Exception as e:  # transport failure: use the older calls now, ask again next time
+        logger.warning("Could not read the server's capabilities, using the older calls: %s", e)
+        return None
     if status == 404:
-        offered = False
+        capabilities = ServerCapabilities()
     elif status == 200:
-        try:
-            groups = json.loads(body).get("featureGroups") or []
-        except (ValueError, AttributeError):
-            # Not a capabilities document: a server without the endpoint whose web app answers unknown paths with
-            # its HTML page (production, before /api/v2) is an older server.
-            groups = []
-        offered = RUN_CONTROL_FEATURE_GROUP in groups
+        capabilities = ServerCapabilities.from_json(body)
     else:
-        logger.warning("Capabilities answered HTTP %s, using the v1 run calls", status)
-        return False
+        logger.warning("Capabilities answered HTTP %s, using the older calls", status)
+        return None
     with contextlib.suppress(TypeError):  # a client that cannot be weakly referenced is asked each time
-        _offers_v2[api_client] = offered
-    return offered
+        _capabilities[api_client] = capabilities
+    return capabilities
 
 
-def _cached_offer(api_client: ApiClient) -> bool | None:
+def server_offers(api_client: ApiClient, feature_group: str, area: str | None = None) -> bool:
+    """Whether the server lists ``feature_group`` (and serves ``area``); ``False`` when it cannot be asked."""
+    capabilities = server_capabilities(api_client)
+    return capabilities is not None and capabilities.offers(feature_group, area)
+
+
+def server_offers_v2_run_control(api_client: ApiClient) -> bool:
+    """Whether the server lists :data:`RUN_CONTROL_FEATURE_GROUP` in ``GET /api/v2/capabilities``."""
+    return server_offers(api_client, RUN_CONTROL_FEATURE_GROUP)
+
+
+def _cached_capabilities(api_client: ApiClient) -> ServerCapabilities | None:
     try:
-        return _offers_v2.get(api_client)
+        return _capabilities.get(api_client)
     except TypeError:
         return None
 
@@ -293,10 +331,10 @@ def use_v2_run_control(api_client: ApiClient) -> bool:
 def forget_capabilities(api_client: ApiClient | None = None) -> None:
     """Forget the cached capability answer for ``api_client`` (all clients when ``None``)."""
     if api_client is None:
-        _offers_v2.clear()
+        _capabilities.clear()
     else:
         with contextlib.suppress(TypeError):
-            _offers_v2.pop(api_client, None)
+            _capabilities.pop(api_client, None)
 
 
 # --------------------------------------------------------------------------------------------------------------------

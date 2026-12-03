@@ -30,6 +30,9 @@ from pyvcell._internal.api.vcell_client.models.coordinate import Coordinate
 from pyvcell._internal.api.vcell_client.models.curve import Curve
 from pyvcell._internal.api.vcell_client.models.curve_selection_info import CurveSelectionInfo
 from pyvcell._internal.api.vcell_client.models.data_identifier import DataIdentifier
+from pyvcell._internal.api.vcell_client.models.dataset_info import DatasetInfo
+from pyvcell._internal.api.vcell_client.models.dataset_outputs import DatasetOutputs
+from pyvcell._internal.api.vcell_client.models.dataset_variable import DatasetVariable
 from pyvcell._internal.api.vcell_client.models.detailed_state import DetailedState
 from pyvcell._internal.api.vcell_client.models.domain import Domain
 from pyvcell._internal.api.vcell_client.models.export_event import ExportEvent
@@ -43,6 +46,7 @@ from pyvcell._internal.api.vcell_client.models.field_data_saved_results import F
 from pyvcell._internal.api.vcell_client.models.field_data_shape import FieldDataShape
 from pyvcell._internal.api.vcell_client.models.field_error import FieldError
 from pyvcell._internal.api.vcell_client.models.function_category import FunctionCategory
+from pyvcell._internal.api.vcell_client.models.function_origin import FunctionOrigin
 from pyvcell._internal.api.vcell_client.models.gif_image import GIFImage
 from pyvcell._internal.api.vcell_client.models.geometry_mode import GeometryMode
 from pyvcell._internal.api.vcell_client.models.geometry_spec_dto import GeometrySpecDTO
@@ -61,12 +65,15 @@ from pyvcell._internal.api.vcell_client.models.math_model_child_summary import M
 from pyvcell._internal.api.vcell_client.models.math_model_summary import MathModelSummary
 from pyvcell._internal.api.vcell_client.models.math_type import MathType
 from pyvcell._internal.api.vcell_client.models.mathmodel_ref import MathmodelRef
+from pyvcell._internal.api.vcell_client.models.mesh_kind import MeshKind
+from pyvcell._internal.api.vcell_client.models.mesh_summary import MeshSummary
 from pyvcell._internal.api.vcell_client.models.model_type import ModelType
 from pyvcell._internal.api.vcell_client.models.n5_export_request import N5ExportRequest
 from pyvcell._internal.api.vcell_client.models.origin import Origin
 from pyvcell._internal.api.vcell_client.models.problem import Problem
 from pyvcell._internal.api.vcell_client.models.publication import Publication
 from pyvcell._internal.api.vcell_client.models.publication_info import PublicationInfo
+from pyvcell._internal.api.vcell_client.models.results_format import ResultsFormat
 from pyvcell._internal.api.vcell_client.models.run_request_kind import RunRequestKind
 from pyvcell._internal.api.vcell_client.models.run_request_state import RunRequestState
 from pyvcell._internal.api.vcell_client.models.specialclaim import SPECIALCLAIM
@@ -109,6 +116,7 @@ from pyvcell._internal.api.vcell_client.models.v_cell_http_error import VCellHTT
 from pyvcell._internal.api.vcell_client.models.v_cell_site import VCellSite
 from pyvcell._internal.api.vcell_client.models.v_cell_software_version import VCellSoftwareVersion
 from pyvcell._internal.api.vcell_client.models.variable_domain import VariableDomain
+from pyvcell._internal.api.vcell_client.models.variable_kind import VariableKind
 from pyvcell._internal.api.vcell_client.models.variable_mode import VariableMode
 from pyvcell._internal.api.vcell_client.models.variable_specs import VariableSpecs
 from pyvcell._internal.api.vcell_client.models.variable_type import VariableType

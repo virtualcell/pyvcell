@@ -42,6 +42,13 @@ This is the python wrapper for vcell modeling and simulation for
 - built-in plotting and 3D visualization via Matplotlib and VTK/PyVista
 - make your own plots or 3D renderings.
 
+## Remote simulations and results with pyvcell
+
+- load public models anonymously; save models and run simulations on the VCell server as a signed-in user
+- follow, wait for and stop remote runs
+- read a simulation's results metadata (saved times, variables and functions, domain) with `get_dataset_info()`, anonymously for public simulations
+- export results of any parameter-scan job as N5 and read them lazily with TensorStore
+
 # installation
 
 The easiest way to install pyvcell is by using the Python Package Index and pip.
