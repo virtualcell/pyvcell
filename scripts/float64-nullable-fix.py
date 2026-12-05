@@ -13,6 +13,7 @@ It is idempotent: a declaration already Optional is left as it is.
 
 Usage: float64-nullable-fix.py <openapi.yaml> <python models dir>
 """
+
 import re
 import sys
 
@@ -41,7 +42,7 @@ def nullable_properties(spec_path):
                 in_schemas = True
                 continue
             if in_schemas and line and not line.startswith("  "):
-                in_schemas = False   # a later top-level key
+                in_schemas = False  # a later top-level key
             if not in_schemas:
                 continue
             m = re.fullmatch(r"    (\w+):", line)
@@ -61,8 +62,10 @@ def nullable_properties(spec_path):
             elif line == "          " + REF:
                 found.append((schema, prop, False))
     if references != len(found):
-        sys.exit(f"float64-nullable-fix: {spec_path} has {references} Float64OrNull references, "
-                 f"{len(found)} of them properties this script understands; update it")
+        sys.exit(
+            f"float64-nullable-fix: {spec_path} has {references} Float64OrNull references, "
+            f"{len(found)} of them properties this script understands; update it"
+        )
     return found
 
 
@@ -73,7 +76,9 @@ def patch(path, field, is_list, what):
         source = f.read()
     declarations = re.findall(rf"^    {field}: .*$", source, flags=re.MULTILINE)
     if len(declarations) != 1:
-        sys.exit(f"float64-nullable-fix: {what}: expected one declaration of {field} in {path}, found {len(declarations)}")
+        sys.exit(
+            f"float64-nullable-fix: {what}: expected one declaration of {field} in {path}, found {len(declarations)}"
+        )
     declaration = declarations[0]
     if re.match(rf"    {field}: (?:Optional\[)?{re.escape(nullable)}", declaration):
         return False

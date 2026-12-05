@@ -4,6 +4,7 @@ scripts/generate.sh maps both schemas onto float and runs scripts/float64-nullab
 Float64OrNull property Optional. This runs the fix over a miniature spec and a model declared exactly as the
 generator emits it, then checks what the patched model accepts.
 """
+
 import importlib.util
 import math
 import subprocess
@@ -12,6 +13,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from pydantic import ValidationError
 
 SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "float64-nullable-fix.py"
 
@@ -61,7 +63,7 @@ def patched(tmp_path: Path) -> ModuleType:
     models = tmp_path / "models"
     models.mkdir()
     (models / "sample_values.py").write_text(MODEL)
-    result = subprocess.run([sys.executable, str(SCRIPT), str(spec), str(models)], capture_output=True, text=True)
+    result = subprocess.run([sys.executable, str(SCRIPT), str(spec), str(models)], capture_output=True, text=True)  # noqa: S603
     assert result.returncode == 0, result.stderr
     assert "2 Float64OrNull properties, 2 changed" in result.stdout
     module_spec = importlib.util.spec_from_file_location("sample_values", models / "sample_values.py")
@@ -90,7 +92,7 @@ def test_optional_property_list_accepts_null_items(patched: ModuleType) -> None:
 
 
 def test_plain_float64_still_refuses_null(patched: ModuleType) -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         patched.SampleValues.model_validate_json('{"values": [], "strict": [null]}')
 
 
@@ -99,6 +101,6 @@ def test_fix_is_idempotent(tmp_path: Path) -> None:
     spec.write_text(SPEC)
     (tmp_path / "sample_values.py").write_text(MODEL)
     for expected in ("2 changed", "0 changed"):
-        out = subprocess.run([sys.executable, str(SCRIPT), str(spec), str(tmp_path)], capture_output=True, text=True)
+        out = subprocess.run([sys.executable, str(SCRIPT), str(spec), str(tmp_path)], capture_output=True, text=True)  # noqa: S603
         assert out.returncode == 0, out.stderr
         assert expected in out.stdout
