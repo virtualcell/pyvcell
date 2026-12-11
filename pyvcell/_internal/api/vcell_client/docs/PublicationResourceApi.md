@@ -18,6 +18,8 @@ Create publication
 
 ### Example
 
+- OAuth Authentication (openId):
+
 ```python
 import pyvcell._internal.api.vcell_client
 from pyvcell._internal.api.vcell_client.models.publication import Publication
@@ -34,6 +36,8 @@ configuration = pyvcell._internal.api.vcell_client.Configuration(
 # in accordance with the API server security policy.
 # Examples for each auth method are provided below, use the example that
 # satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
@@ -74,6 +78,7 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 | Status code | Description           | Response headers |
 | ----------- | --------------------- | ---------------- |
 | **200**     | OK                    | -                |
+| **400**     | Bad Request.          | -                |
 | **401**     | Not Authenticated     | -                |
 | **403**     | Not Allowed           | -                |
 | **500**     | Data Access Exception | -                |
@@ -87,6 +92,8 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 Delete publication
 
 ### Example
+
+- OAuth Authentication (openId):
 
 ```python
 import pyvcell._internal.api.vcell_client
@@ -103,6 +110,8 @@ configuration = pyvcell._internal.api.vcell_client.Configuration(
 # in accordance with the API server security policy.
 # Examples for each auth method are provided below, use the example that
 # satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
@@ -201,14 +210,16 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
-| Status code | Description           | Response headers |
-| ----------- | --------------------- | ---------------- |
-| **200**     | OK                    | -                |
-| **500**     | Data Access Exception | -                |
+| Status code | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Response headers                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **200**     | OK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | -                                                      |
+| **429**     | Problem too-many-requests: an anonymous caller (no token, or a login with no linked VCell account) is over its share of this server, per client address: a burst of requests, a rate a second or an hour, or a number of requests at once. The limits are this server&#39;s settings (per server instance; heavier requests cost more). The member &#39;reason&#39; says which: rate, hourly or concurrency. Wait Retry-After seconds and retry, or sign in, which removes these limits. | \* Retry-After - Seconds to wait before retrying. <br> |
+| **500**     | Data Access Exception                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | -                                                      |
+| **503**     | Problem service-unavailable: this server&#39;s capacity for anonymous callers is full. Retry after Retry-After seconds, or sign in.                                                                                                                                                                                                                                                                                                                                                      | \* Retry-After - Seconds to wait before retrying. <br> |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -262,14 +273,16 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 
-| Status code | Description           | Response headers |
-| ----------- | --------------------- | ---------------- |
-| **200**     | OK                    | -                |
-| **500**     | Data Access Exception | -                |
+| Status code | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Response headers                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| **200**     | OK                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | -                                                      |
+| **429**     | Problem too-many-requests: an anonymous caller (no token, or a login with no linked VCell account) is over its share of this server, per client address: a burst of requests, a rate a second or an hour, or a number of requests at once. The limits are this server&#39;s settings (per server instance; heavier requests cost more). The member &#39;reason&#39; says which: rate, hourly or concurrency. Wait Retry-After seconds and retry, or sign in, which removes these limits. | \* Retry-After - Seconds to wait before retrying. <br> |
+| **500**     | Data Access Exception                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | -                                                      |
+| **503**     | Problem service-unavailable: this server&#39;s capacity for anonymous callers is full. Retry after Retry-After seconds, or sign in.                                                                                                                                                                                                                                                                                                                                                      | \* Retry-After - Seconds to wait before retrying. <br> |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
@@ -280,6 +293,8 @@ No authorization required
 Update publication
 
 ### Example
+
+- OAuth Authentication (openId):
 
 ```python
 import pyvcell._internal.api.vcell_client
@@ -297,6 +312,8 @@ configuration = pyvcell._internal.api.vcell_client.Configuration(
 # in accordance with the API server security policy.
 # Examples for each auth method are provided below, use the example that
 # satisfies your auth use case.
+
+configuration.access_token = os.environ["ACCESS_TOKEN"]
 
 # Enter a context with an instance of the API client
 with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
@@ -337,6 +354,7 @@ with pyvcell._internal.api.vcell_client.ApiClient(configuration) as api_client:
 | Status code | Description           | Response headers |
 | ----------- | --------------------- | ---------------- |
 | **200**     | OK                    | -                |
+| **400**     | Bad Request.          | -                |
 | **401**     | Not Authenticated     | -                |
 | **403**     | Not Allowed           | -                |
 | **500**     | Data Access Exception | -                |
