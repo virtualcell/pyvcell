@@ -16,6 +16,7 @@ from pyvcell.vcml.models import (
     SpeciesMapping,
     VCMLDocument,
     Version,
+    default_voltage_name,
 )
 from pyvcell.vcml.models_app import (
     AnnotatedFunction,
@@ -126,9 +127,16 @@ class VcmlWriter:
             if compartment.dim == 3:
                 compartment_element = Element("Feature", Name=compartment.name)
             elif compartment.dim == 2:
-                compartment_element = Element(
-                    "Membrane", Name=compartment.name, MembraneVoltage=f"V_{compartment.name}"
-                )
+                voltage_name = compartment.voltage_name or default_voltage_name(compartment.name)
+                compartment_element = Element("Membrane", Name=compartment.name, MembraneVoltage=voltage_name)
+                for attribute, compartment_name in (
+                    ("InsideFeature", compartment.inside_compartment_name),
+                    ("OutsideFeature", compartment.outside_compartment_name),
+                    ("PositiveFeature", compartment.positive_compartment_name),
+                    ("NegativeFeature", compartment.negative_compartment_name),
+                ):
+                    if compartment_name is not None:
+                        compartment_element.set(attribute, compartment_name)
             else:
                 raise ValueError(f"Compartment {compartment.name} has invalid dimension {compartment.dim}")
             parent.append(compartment_element)
@@ -142,6 +150,8 @@ class VcmlWriter:
                 reaction_element = Element("SimpleReaction", Structure=reaction.compartment_name, Name=reaction.name)
             else:
                 reaction_element = Element("FluxStep", Structure=reaction.compartment_name, Name=reaction.name)
+            if reaction.flux_option is not None:
+                reaction_element.set("FluxOption", reaction.flux_option.value)
             parent.append(reaction_element)
             self.write_reaction(reaction, reaction_element)
         if model.unit_system is not None:  # the last child of <Model>, as VCell writes it
@@ -203,8 +213,9 @@ class VcmlWriter:
                     "MembraneMapping",
                     Membrane=compartment_mapping.compartment_name,
                     GeometryClass=compartment_mapping.geometry_class_name,
-                    SpecificCapacitance=str(0.1),
-                    InitialVoltage=str(0.0),
+                    CalculateVoltage="true" if compartment_mapping.calculate_voltage else "false",
+                    SpecificCapacitance=str(compartment_mapping.specific_capacitance),
+                    InitialVoltage=str(compartment_mapping.initial_voltage),
                 )
                 mapping_element.set("Size", str(compartment_mapping.size_exp))
                 if application.geometry.dim > 0:

@@ -1,3 +1,5 @@
+import re
+
 from pydantic import Field
 
 # Base + sibling-layer types are re-exported here (the `as` form marks them as an
@@ -60,9 +62,22 @@ from pyvcell.vcml.models_base import Version as Version
 from pyvcell.vcml.models_geometry import Geometry
 
 
+def default_voltage_name(membrane_name: str) -> str:
+    """``V_<name>``, as an identifier: VCell refuses any other voltage name, and membrane names can have spaces."""
+    return "V_" + re.sub(r"\W", "_", membrane_name)
+
+
 class Compartment(VcmlNode):
     name: str
     dim: int
+    # Membranes only (dim 2). ``voltage_name`` is the variable kinetics use for the membrane's voltage; None writes
+    # ``default_voltage_name(name)``. The inside/outside compartments are the model's nesting, and the
+    # positive/negative ones the direction of its currents, which VCell needs for reactions that carry a current.
+    voltage_name: str | None = None
+    inside_compartment_name: str | None = None
+    outside_compartment_name: str | None = None
+    positive_compartment_name: str | None = None
+    negative_compartment_name: str | None = None
 
 
 class Species(VcmlNode):
@@ -95,11 +110,21 @@ class SpeciesReference(VcmlNode):
     species_ref_type: SpeciesRefType
 
 
+class FluxOption(StrEnum):
+    """What a reaction moves: molecules, charge (a current), or both."""
+
+    molecular_only = "MolecularOnly"
+    molecular_and_electrical = "MolecularAndElectrical"
+    electrical_only = "ElectricalOnly"
+
+
 class Reaction(VcmlNode):
     name: str
     compartment_name: str
     reversible: bool = True
     is_flux: bool = False
+    # None leaves it to VCell, which assumes no current
+    flux_option: FluxOption | None = None
     kinetics: Kinetics | None = None
     reactants: list[SpeciesReference] = Field(default_factory=list)
     products: list[SpeciesReference] = Field(default_factory=list)
@@ -183,7 +208,8 @@ class Model(VcmlNode):
         param.value = value
 
     def add_compartment(self, name: str, dim: int) -> Compartment:
-        compartment = Compartment(name=name, dim=dim)
+        voltage_name = default_voltage_name(name) if dim == 2 else None
+        compartment = Compartment(name=name, dim=dim, voltage_name=voltage_name)
         self.compartments.append(compartment)
         return compartment
 
