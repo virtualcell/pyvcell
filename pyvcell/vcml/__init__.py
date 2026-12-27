@@ -200,7 +200,6 @@ _EXTRA_FOR_MODULE: dict[str, str] = {
     "typer": "io",
     "antimony": "convert",
     "libsbml": "convert",
-    "sympy": "convert",
 }
 
 

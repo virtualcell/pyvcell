@@ -1,3 +1,4 @@
+import contextlib
 from pathlib import Path
 
 import pytest
@@ -98,6 +99,72 @@ def test_extract_field_data_refs(vcml_field_data_demo_path: Path) -> None:
         ("test2_lsm_DEMO", "species0_cyt", VariableType.VOLUME, 0.5),
         ("test2_lsm_DEMO", "species0_ec", VariableType.VOLUME, 0.5),
     }
+
+
+FIELD_REF = "vcField('test2_lsm_DEMO', 'species0_cyt', 0.5, 'Volume')"
+
+
+def _refs_with_init_conc(vcml_path: Path, expression: str) -> set[tuple[str, str, VariableType, float]]:
+    bio_model: Biomodel = VcmlReader.biomodel_from_file(vcml_path=vcml_path)
+    for species_mapping in bio_model.applications[0].species_mappings:
+        species_mapping.init_conc = expression
+    return field_data_refs(bio_model=bio_model, simulation_name="Simulation0")
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        FIELD_REF[:-1] + ", print(1))",
+        FIELD_REF + " * print(1)",
+        FIELD_REF.replace("0.5", "print(1)"),
+        # sympy also evaluates the text of string arguments
+        FIELD_REF.replace("test2_lsm_DEMO", "print(1)"),
+    ],
+)
+def test_field_data_refs_does_not_run_code(
+    vcml_field_data_demo_path: Path, capsys: pytest.CaptureFixture[str], expression: str
+) -> None:
+    # https://github.com/virtualcell/pyvcell/issues/82
+    with contextlib.suppress(ValueError):
+        _refs_with_init_conc(vcml_field_data_demo_path, expression)
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        ("1.0 + 2.0 * x", set()),
+        ("vcField(data, s0, 17.0, Volume) * exp(2.0)", {("data", "s0", 17.0)}),
+        (
+            "vcField('data','s0',0.0,'Volume') / vcField('data','s1',1.5E-3,'Volume')",
+            {("data", "s0", 0.0), ("data", "s1", 0.0015)},
+        ),
+        # VCell's operators are not all Python operators
+        ("(vcField('data', 's0', 0.5, 'Volume') ^ 2.0) * ((x > 1.0) && !(y > 2.0))", {("data", "s0", 0.5)}),
+        # names that are expressions or constants to sympy
+        ("vcField('my-data', 'S', 0.5, 'Volume')", {("my-data", "S", 0.5)}),
+    ],
+)
+def test_field_data_refs_expressions(
+    vcml_field_data_demo_path: Path, expression: str, expected: set[tuple[str, str, float]]
+) -> None:
+    refs = _refs_with_init_conc(vcml_field_data_demo_path, expression)
+    assert refs == {(data_name, var_name, VariableType.VOLUME, time) for data_name, var_name, time in expected}
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "vcField('data', 's0', 0.5)",
+        "vcField('data', 's0', t, 'Volume')",
+        "vcField('data', 's0', 0.5, 'Membrane')",
+        "vcField('../data', 's0', 0.5, 'Volume')",
+        "vcField('data', 's0', 0.5, 'Volume'",
+    ],
+)
+def test_field_data_refs_invalid(vcml_field_data_demo_path: Path, expression: str) -> None:
+    with pytest.raises(ValueError, match="Invalid field data"):
+        _refs_with_init_conc(vcml_field_data_demo_path, expression)
 
 
 def test_load_sbml_in_vcell_units(sbml_spatial_model_3d_path: Path) -> None:
