@@ -110,6 +110,10 @@ class CompartmentMapping(VcmlNode):
     size_exp: str
     unit_size_0: float
     boundary_types: list[BoundaryType] = Field(default_factory=list)
+    # Membranes only. ``calculate_voltage``: solve for the voltage, instead of holding it at ``initial_voltage``.
+    calculate_voltage: bool = False
+    specific_capacitance: float | str = 0.1
+    initial_voltage: float | str = 0.0
 
 
 class SpeciesMapping(VcmlNode):

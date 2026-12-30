@@ -127,16 +127,31 @@ class BiomodelVisitor(XMLVisitor):
     def visit_SimpleReaction(self, element: _Element, node: vc.Model) -> None:
         name: str = element.get("Name", default="unnamed")
         compartment_name: str = element.get("Structure", default="unknown")
-        reaction = vc.Reaction(name=name, is_flux=False, compartment_name=compartment_name)
+        reaction = vc.Reaction(
+            name=name, is_flux=False, compartment_name=compartment_name, flux_option=self._flux_option(element)
+        )
         node.reactions.append(reaction)
         self.generic_visit_children(element, reaction)
 
     def visit_FluxStep(self, element: _Element, node: vc.Model) -> None:
         name: str = element.get("Name", default="unnamed")
         compartment_name: str = element.get("Structure", default="unknown")
-        reaction = vc.Reaction(name=name, is_flux=True, compartment_name=compartment_name)
+        reaction = vc.Reaction(
+            name=name, is_flux=True, compartment_name=compartment_name, flux_option=self._flux_option(element)
+        )
         node.reactions.append(reaction)
         self.generic_visit_children(element, reaction)
+
+    @staticmethod
+    def _flux_option(element: _Element) -> vc.FluxOption | None:
+        text = element.get("FluxOption")
+        if text is None:
+            return None
+        try:
+            return vc.FluxOption(text)
+        except ValueError:  # raising here would skip the whole reaction
+            logger.warning("ignoring unknown FluxOption %r of reaction %r", text, element.get("Name"))
+            return None
 
     def visit_Reactant(self, element: _Element, node: vc.Reaction) -> None:
         compound_ref: str = element.get("LocalizedCompoundRef", default="unknown")
@@ -173,7 +188,15 @@ class BiomodelVisitor(XMLVisitor):
 
     def visit_Membrane(self, element: _Element, node: vc.Model) -> None:
         name = element.get("Name", default="unnamed")
-        compartment = vc.Compartment(name=name, dim=2)
+        compartment = vc.Compartment(
+            name=name,
+            dim=2,
+            voltage_name=element.get("MembraneVoltage"),
+            inside_compartment_name=element.get("InsideFeature"),
+            outside_compartment_name=element.get("OutsideFeature"),
+            positive_compartment_name=element.get("PositiveFeature"),
+            negative_compartment_name=element.get("NegativeFeature"),
+        )
         node.compartments.append(compartment)
 
     def visit_LocalizedCompound(self, element: _Element, node: vc.Model) -> None:
@@ -767,6 +790,9 @@ class BiomodelVisitor(XMLVisitor):
             geometry_class_name=geometry_class_name,
             unit_size_0=area_per_unit_area,
             size_exp=size,
+            calculate_voltage=element.get("CalculateVoltage", default="false").lower() == "true",
+            specific_capacitance=float_or_formula(element.get("SpecificCapacitance", default="0.1")),
+            initial_voltage=float_or_formula(element.get("InitialVoltage", default="0.0")),
         )
         node.compartment_mappings.append(mapping)
         self.generic_visit_children(element, mapping)
