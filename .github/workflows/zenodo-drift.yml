@@ -7,6 +7,10 @@ on:
     - cron: "0 12 * * 1"
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+  issues: write # the check opens an issue, or comments on it, when it finds a problem
+
 jobs:
   drift:
     uses: virtualcell/zenodo-maint/.github/workflows/drift.reusable.yml@v1

@@ -5,6 +5,9 @@ on:
     types: [published]
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -42,6 +45,8 @@ jobs:
   deploy-docs:
     needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # mkdocs gh-deploy pushes the site to gh-pages
     steps:
       - name: Check out
         uses: actions/checkout@v4
