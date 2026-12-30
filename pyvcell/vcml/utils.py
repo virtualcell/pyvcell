@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import sys
 import tempfile
 from collections.abc import Callable
@@ -99,6 +100,34 @@ def _to_sbml_object(bio_model: Biomodel, application_name: str, round_trip_valid
         return sbml_spatial_model
 
 
+_FIELD_CALL = re.compile(r"(?<![\w.])vcField\s*\(")
+#: A dataset, variable or type name, with or without quotes. Dataset and variable names become part of a file name,
+#: so they cannot contain path separators.
+_FIELD_NAME = r"""\s*(?:'([^'"/\\]+)'|"([^'"/\\]+)"|([A-Za-z_][\w.]*))\s*"""
+_FIELD_TIME = r"\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*"
+_FIELD_ARGS = re.compile(rf"{_FIELD_NAME},{_FIELD_NAME},{_FIELD_TIME},{_FIELD_NAME}\)")
+
+
+def _parse_field_data_refs(expression: str) -> set[tuple[str, str, VariableType, float]]:
+    """The ``vcField(...)`` references in a VCell expression. The expression comes from the model file, so it is only
+    matched as text: it must never be evaluated, which includes sympy's ``parse_expr`` and ``sympify``."""
+    refs: set[tuple[str, str, VariableType, float]] = set()
+    for call in _FIELD_CALL.finditer(expression):
+        args = _FIELD_ARGS.match(expression, call.end())
+        if args is None:
+            raise ValueError(
+                f"Invalid field data reference in '{expression}', expected vcField('dataset', 'variable', time, 'Volume')"
+            )
+        groups = args.groups()
+        data_name = groups[0] or groups[1] or groups[2]
+        varname = groups[3] or groups[4] or groups[5]
+        data_type = groups[7] or groups[8] or groups[9]
+        if data_type.upper() != VariableType.VOLUME.name:
+            raise ValueError(f"Invalid field data type: {data_type}, expected 'Volume'")
+        refs.add((data_name, varname, VariableType.VOLUME, float(groups[6])))
+    return refs
+
+
 def field_data_refs(bio_model: Biomodel, simulation_name: str) -> set[tuple[str, str, VariableType, float]]:
     """
     Extract field data references from the VCML model and return them as a list of tuples.
@@ -108,9 +137,6 @@ def field_data_refs(bio_model: Biomodel, simulation_name: str) -> set[tuple[str,
     - field_data_type: VariableType
     - field_data_time: float
     """
-    import sympy  # type: ignore[import-untyped]
-    from sympy.parsing.sympy_parser import parse_expr  # type: ignore[import-untyped]
-
     application: Application | None = None
     for app in bio_model.applications:
         for sim in app.simulations:
@@ -122,34 +148,10 @@ def field_data_refs(bio_model: Biomodel, simulation_name: str) -> set[tuple[str,
         raise ValueError(f"Simulation name '{simulation_name}' not found in VCML model")
 
     # Extract field data references from the application (look in species mapping only for now)
-    function_calls: set[sympy.Function] = set()
+    field_data_refs: set[tuple[str, str, VariableType, float]] = set()
     for species_mapping in application.species_mappings:
         for exp_str in species_mapping.expressions:
-            if "vcField(" in exp_str:
-                func_calls: set[sympy.Function] = parse_expr(exp_str).atoms(sympy.Function)
-                function_calls.update(func_calls)
-
-    field_data_refs: set[tuple[str, str, VariableType, float]] = set()
-    for func_call in function_calls:
-        # e.g. {vcField(test2_lsm_DEMO, species0_cyt, 17.0, Volume), exp(2)}
-        if func_call.func.__name__ == "vcField":
-            from typing import cast
-
-            data_name: sympy.Symbol = cast(sympy.Symbol, func_call.args[0])
-            varname: sympy.Symbol = cast(sympy.Symbol, func_call.args[1])
-            time: sympy.Number = cast(sympy.Number, func_call.args[2])
-            data_type: sympy.Symbol = cast(sympy.Symbol, func_call.args[3])
-            if not isinstance(data_name, sympy.Symbol):
-                raise ValueError(f"Invalid field data name: {data_name}")
-            if not isinstance(varname, sympy.Symbol):
-                raise ValueError(f"Invalid field data varname: {varname}")
-            if not isinstance(data_type, sympy.Symbol):
-                raise ValueError(f"Invalid field data type: {data_type}")
-            if not isinstance(time, sympy.Number):
-                raise ValueError(f"Invalid field data time: {time}")
-            if data_type.name.upper() != VariableType.VOLUME.name:
-                raise ValueError(f"Invalid field data type: {data_type}, expected 'Volume'")
-            field_data_refs.add((data_name.name, varname.name, VariableType.VOLUME, float(time)))
+            field_data_refs.update(_parse_field_data_refs(exp_str))
 
     return field_data_refs
 

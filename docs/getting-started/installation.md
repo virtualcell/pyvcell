@@ -46,7 +46,7 @@ e.g. `pyvcell.vcml.models_math.MathDescription` is fully typed.
 If you type-check a project against pyvcell but **don't install all of its
 optional extras**, your checker may follow into pyvcell's optional-dependency
 modules and report `import-not-found` for deps you didn't install (`libvcell`,
-`sympy`, …). Those aren't your bugs — they're code paths you don't use. Tell your
+`vtk`, …). Those aren't your bugs — they're code paths you don't use. Tell your
 checker to use pyvcell's public types without checking its internals:
 
 ```toml
