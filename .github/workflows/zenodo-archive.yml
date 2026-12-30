@@ -17,6 +17,9 @@ on:
         default: "latest"
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   archive:
     uses: virtualcell/zenodo-maint/.github/workflows/archive.reusable.yml@v1
