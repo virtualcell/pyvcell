@@ -52,7 +52,7 @@ class DatasetVariable:
     name: str
     display_name: str
     #: Where its values live: ``volume``, ``membrane``, ``contour``, ``volume-region``, ``membrane-region``,
-    #: ``contour-region``, ``nonspatial``, ``point``, ``postprocessing``, ``undetermined``, or a newer kind.
+    #: ``contour-region``, ``nonspatial``, ``point``, ``post-processing``, ``undetermined``, or a newer kind.
     kind: str
     #: The subdomain or membrane it is defined on; ``None`` when defined everywhere or not spatial.
     domain: str | None = None

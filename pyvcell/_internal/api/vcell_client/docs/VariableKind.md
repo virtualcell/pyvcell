@@ -20,7 +20,7 @@ Where the variable's values live: on volume elements, membrane elements or conto
 
 - `POINT` (value: `'point'`)
 
-- `POSTPROCESSING` (value: `'postprocessing'`)
+- `POST_MINUS_PROCESSING` (value: `'post-processing'`)
 
 - `UNDETERMINED` (value: `'undetermined'`)
 
